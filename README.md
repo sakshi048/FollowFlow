@@ -23,7 +23,7 @@ When leads, reminders and proposals live in separate spreadsheets and inboxes, a
 
 Each lead starts with an owner and a dated action. The workspace flags overdue work, routes approvals and records the outcome so the team can trace a booking back to the original lead.
 
-[![Six steps from lead capture and assignment through follow-up, proposal review, closure and reporting](docs/images/solution.png)](docs/images/solution.png)
+<p align="center"><a href="docs/images/solution.png"><img src="docs/images/solution.png" width="480" alt="Six steps from lead capture and assignment through follow-up, proposal review, closure and reporting"></a></p>
 
 ## Application tour
 
@@ -62,7 +62,7 @@ Access is invitation-only. The API applies role permissions and ownership or tea
 
 ## System architecture
 
-[![Role dashboards use Next.js to reach Express, which coordinates PostgreSQL, Python workers and notifications](docs/images/architecture.png)](docs/images/architecture.png)
+<p align="center"><a href="docs/images/architecture.png"><img src="docs/images/architecture.png" width="560" alt="Role dashboards use Next.js to reach Express, which coordinates PostgreSQL, Python workers and notifications"></a></p>
 
 - **Request flow.** Next.js forwards `/api/v1` to Express. The API checks the session, permissions and record scope before reading or writing business data through Prisma.
 - **Data processing.** Express passes CSV or JSON to local Python workers and receives structured results. The API controls database writes and import confirmation.
@@ -96,7 +96,7 @@ See the [Prisma schema](backend/prisma/schema.prisma) for fields and constraints
 
 ## Analytics
 
-[![Lead CSV validation, preview, confirmed import and analytics](docs/images/analytics.png)](docs/images/analytics.png)
+<p align="center"><a href="docs/images/analytics.png"><img src="docs/images/analytics.png" width="480" alt="Lead CSV validation, preview, confirmed import and analytics"></a></p>
 
 | Capability | How it works |
 | --- | --- |
@@ -193,7 +193,7 @@ Public registration is disabled. Administrators issue invitations and manage per
 
 ## Quick start
 
-[![Local setup from cloning the repository to starting the workspace](docs/images/quick-start.png)](docs/images/quick-start.png)
+<p align="center"><a href="docs/images/quick-start.png"><img src="docs/images/quick-start.png" width="480" alt="Local setup from cloning the repository to starting the workspace"></a></p>
 
 Use PowerShell with Git, Node.js 22.17 or later, npm, PostgreSQL and Python 3.11. The commands assume the Windows Python launcher is available.
 
