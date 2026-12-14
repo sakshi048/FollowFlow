@@ -29,7 +29,7 @@ export default function SettingsPage({me}:{me:Account}){
  <section><h2>{data.organization} · My profile</h2><p>{me.email}</p>
  {form('preferences','PATCH',<><label>Display name<input name="name" required defaultValue={data.name}/></label>
  <label className="flex items-center"><input type="checkbox" name="emailAlerts" defaultChecked={data.emailAlerts}/> Email notifications</label>
- {!data.smtp&&<small>Email delivery needs SMTP configuration.</small>}</>)}</section>
+ {!data.smtp&&<small>Email delivery is off. An administrator must enable mail and configure SMTP.</small>}</>)}</section>
  <section><h2>Change password</h2>{form('password','POST',<>
  <label>Current password<input required type="password" name="current" autoComplete="current-password"/></label>
  <label>New password<input type="password" name="password" required minLength={10} autoComplete="new-password"/></label>

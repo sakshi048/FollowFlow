@@ -19,3 +19,13 @@ test('pipeline excludes closed stages',async()=>{
  assert.equal(result.length,5)
  assert.equal(result.reduce((a,b)=>a+b.paise,0),200)
 })
+
+test('all sidebar pages have live routes and matching role visibility',async()=>{
+ const {pages,scope,livePages,defaults,pageRight}=await import('../shared/index.mjs')
+ for(const page of pages)assert.ok(livePages.includes(page.path),page.path)
+ for(const path of ['proposals','contacts']){
+  for(const role of ['Admin','Manager','Sales'])assert.ok(scope(role,path)&&defaults(role).includes(pageRight(path)))
+  for(const role of ['Project','Support'])assert.equal(scope(role,path),null)
+ }
+ assert.equal(defaults('Sales').includes('Approve proposals'),false)
+})

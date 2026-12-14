@@ -1,0 +1,48 @@
+.planner,.planColumns>div{display:grid;gap:16px;align-content:start;min-width:0}
+.planner{container-type:inline-size;font-size:14px}
+.planBar,.planRow,.planRow>a,.planRow>button,.planner h2 a{display:flex;align-items:center;gap:10px}
+.planBar{flex-wrap:wrap}
+.planBar>div{margin-right:auto;font-size:18px}
+.planner small{display:block;color:var(--muted-foreground);font-weight:400;font-size:12px}
+.planBar input,.planBar button,.planBar button.primary{width:auto;min-height:38px;padding:7px 10px}
+.planBar button:not(.primary){border:1px solid var(--border);background:white}
+.planStats,.planColumns,.planActions{display:grid;gap:14px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.planStats button{border:1px solid #d1e6cb;background:linear-gradient(140deg,#fbfff9,#edfbe6);padding:16px;gap:18px;color:var(--foreground)}
+.planStats button:nth-child(2){background:linear-gradient(140deg,#f7fbff,#e4f0ff);border-color:#cbdff5}
+.planStats button:nth-child(3){background:linear-gradient(140deg,#fffcf5,#fff4d8);border-color:#f5dfad}
+.planStats button:last-child{background:linear-gradient(140deg,#fcfaff,#f1ebff);border-color:#dcd0f7}
+.planStats svg{width:30px;height:30px}
+.planStats b{display:block;font-size:26px;text-align:left}
+.planStats button[aria-pressed=true]{outline:2px solid var(--primary)}
+.planColumns{grid-template-columns:1.1fr 1fr}
+.planColumns.monthView{grid-template-columns:1.65fr 1fr}
+.planColumns section{padding:16px;min-width:0}
+.planner h2{font-size:16px;margin:0 0 12px;flex-wrap:wrap}
+.planner h2 svg,.planActions svg{color:var(--primary);width:20px}
+.planner h2 a{margin-left:auto;color:var(--primary);font-size:13px}
+.planActions{grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:8px}
+.planActions a,.planActions button{display:grid;place-items:center;align-content:center;text-align:center;gap:7px;color:var(--foreground);font-weight:600;font-size:13px;padding:10px 3px;min-height:88px;background:#effadb;border-radius:10px}
+.planEmpty{color:var(--muted-foreground);padding:18px 0}
+.planner [data-kind]{--mark:#37894a}
+.planner [data-kind=Task]{--mark:#377bb4}
+.planner [data-kind=Follow-up]{--mark:#b0770a}
+.planner [data-kind=Ticket]{--mark:#bc4646}
+.planner [data-kind=Note]{--mark:#8663b3}
+.planRow{border-top:1px solid var(--border);padding:10px 0;flex-wrap:wrap}
+.planRow>button,.planRow>a{flex:1 1 145px;min-width:0;text-align:left;color:var(--foreground);border-left:3px solid var(--mark);padding:8px;background:color-mix(in srgb,var(--mark) 6%,white);border-radius:6px;overflow-wrap:anywhere}
+.planRow svg{color:var(--mark);flex-shrink:0}
+.planRow small{white-space:pre-wrap}
+.planRow.checked strong{text-decoration:line-through;color:var(--muted-foreground)}
+.planRow time{font-size:12px;font-weight:600}
+.planner input[type=checkbox]{accent-color:var(--primary);width:18px;height:18px;min-height:0}
+.monthGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.monthGrid>b{text-align:center;padding:6px 0;font-size:12px}
+.monthGrid button{display:block;min-height:86px;text-align:left;align-content:start;padding:6px;border:1px solid var(--border);color:var(--foreground);font-size:13px}
+.monthGrid button[aria-current=date] b{color:white;background:var(--primary);border-radius:5px;padding:2px 5px}
+.monthGrid button[aria-pressed=true]{background:#f0fadf;border-color:var(--primary)}
+.monthGrid small{margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;padding-left:4px;border-left:3px solid var(--mark)}
+.monthGrid span{font-size:11px}
+.monthGrid em{display:none}
+.planner a:hover,.planColumns button:hover{box-shadow:0 0 0 1px var(--primary)}
+@container(max-width:900px){.planColumns,.planColumns.monthView{grid-template-columns:1fr}.planStats button{padding:12px;gap:8px}}
+@container(max-width:630px){.planStats{grid-template-columns:1fr 1fr;gap:8px}.planStats svg{width:21px}.planBar>div{width:100%}.planBar{gap:4px}.planBar input{max-width:145px}.monthGrid small,.monthGrid span:not(:empty){display:none}.monthGrid button{min-height:52px;text-align:center;padding:3px}.monthGrid em{display:block;font-style:normal;font-size:11px;color:var(--primary)}.planColumns section{padding:10px}}

@@ -1,0 +1,31 @@
+.projectTop,.projectBottom{display:grid;gap:14px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.projectBottom{grid-template-columns:1fr 1.2fr 1fr}
+.projectTop section:only-child{grid-column:1/-1}
+.projectView .mgrLine>a:not(.mgrLine),.projectLinks a{display:inline-flex;gap:6px;align-items:center;color:var(--primary);font-weight:600;margin:0}
+.projectView .mgrStages{grid-template-columns:1fr minmax(168px,1.2fr)}
+.projectView .mgrRing{max-width:170px;justify-self:center;width:100%}
+.projectView .mgrStats .pendingWork{background:linear-gradient(150deg,#fff,#fff8df);border-color:#eadcb7}
+.pendingWork svg{color:#a46700}
+.projectView .mgrStats .weekWork{background:linear-gradient(150deg,#fff,#fff2f1);border-color:#f4d6d1}
+.weekWork svg,.projectTask .danger{color:var(--destructive)}
+.projectView .mgrScroll{margin-top:12px;max-height:235px}
+.projectView .mgrScroll td:first-child{font-weight:600}
+.projectProgress{display:flex;align-items:center;gap:7px}
+.projectProgress progress{width:clamp(50px,7cqw,120px);height:9px;border:0;border-radius:9px;accent-color:#448f25;overflow:hidden}
+.projectProgress progress::-webkit-progress-bar{background:#edf1eb}
+.projectProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#87ca36,#328737);border-radius:9px}
+.projectState{display:inline-block;padding:4px 8px;border-radius:6px;background:#f0f2ee;font-weight:600}
+.projectState[data-status="In Progress"]{background:#e3fbb9}
+.projectState[data-status=Completed]{background:#d4f4df;color:#155c3a}
+.projectState[data-status="On Hold"]{background:#fff1c5}
+.projectTime,.projectTask{display:flex;gap:12px;align-items:center;padding:10px 0;font-weight:600;border-bottom:1px solid var(--border)}
+.projectTask{justify-content:space-between;flex-wrap:wrap}
+.projectTask button{background:#effadb}
+.projectTask small,.projectTime small{display:block;font-weight:400;font-size:12px}
+.projectTime time{flex-shrink:0;background:#effadb;color:#245233;padding:5px 9px;border-radius:14px}
+.projectLog{max-height:320px;overflow:auto}
+.projectView #my-list{scroll-margin-top:95px}
+.projectView .projectLinks{display:flex;align-items:center;justify-content:space-around;gap:15px;flex-wrap:wrap;background:linear-gradient(135deg,#f1fae8,#fff)}
+.projectLinks svg{width:19px}
+@container (max-width:970px){.projectTop,.projectBottom{grid-template-columns:1fr 1fr}.projectTop section:first-child,.projectBottom section:last-child{grid-column:1/-1}.projectTop section:last-child{grid-column:1/-1}}
+@container (max-width:640px){.projectTop,.projectBottom{grid-template-columns:minmax(0,1fr)}.projectLinks{justify-content:start}.projectView .mgrScroll table{min-width:410px}.projectView .mgrStages{grid-template-columns:1fr;gap:6px}}

@@ -1,4 +1,5 @@
 'use client'
+import {Status} from './status'
 import {useState} from 'react'
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query'
 import {roles,labels} from '@followflow/shared'
@@ -22,11 +23,12 @@ export function Users({me}:{me:Account}){
  const save=useMutation({mutationFn:(body:unknown)=>api<{link?:string}>(editing?.id?'manage/users/'+editing.id:'manage/users',body,editing?.id?'PATCH':'POST'),onSuccess:r=>{
   if(r.link)issue(r.link);edit(null);client.invalidateQueries()
  }})
+ const [copied,copy]=useState(false)
  const statuses=['Pending','Active','Inactive']
  return <>
- {link&&<dialog ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={()=>issue("")}><h2>Private invitation</h2><p>Share only with this employee. Expires in 24 hours.</p><input aria-label="Invitation link" className="w-full" readOnly value={link} onFocus={e=>e.target.select()}/><button onClick={()=>issue("")}>Close</button></dialog>}
+ {link&&<dialog ref={el=>{if(el&&!el.open)el.showModal()}} onCancel={()=>{issue("");copy(false)}}><h2>Private invitation</h2><p>Share only with this employee. Expires in 24 hours.</p><input aria-label="Invitation link" className="w-full" readOnly value={link} onFocus={e=>e.target.select()}/><button onClick={async()=>{try{await navigator.clipboard.writeText(link);copy(true)}catch{copy(false);window.alert("Select the link and copy it manually.")}}}>{copied?"Copied":"Copy link"}</button><button onClick={()=>{issue("");copy(false)}}>Close</button></dialog>}
  {resend.error&&<p role="alert">{resend.error.message}</p>}
- <div className="grid gap-4 sm:grid-cols-3">{statuses.map(s=><section key={s}>{s}<h1>{data?(data.counts[s]||0):'—'}</h1></section>)}</div>
+ <div className="grid gap-4 sm:grid-cols-3">{statuses.map(s=><section key={s}><Status value={s}/><h1>{data?(data.counts[s]||0):'—'}</h1></section>)}</div>
  <div className="toolbar"><button className="primary" onClick={()=>{save.reset();edit({...me,id:"",name:"",email:"",role:"",managerId:null})}}>＋ Invite employee</button>
  <input aria-label="Search users" placeholder="Search name, email or ID" value={filter.search} onChange={e=>set({...filter,page:1,search:e.target.value})}/>
  <select aria-label="Role" value={filter.role} onChange={e=>set({...filter,page:1,role:e.target.value})}><option value="">All roles</option>{roles.map((r,i)=><option key={r} value={r}>{labels[i]}</option>)}</select>
@@ -34,7 +36,7 @@ export function Users({me}:{me:Account}){
  </div>
  {error?<p role="alert">{error.message}</p>:!data?<p>Loading users…</p>:<>
  <section className="overflow-auto"><table><thead><tr>{['Name','Email','Role','Status','Last login (IST)','Access'].map(s=><th key={s}>{s}</th>)}</tr></thead>
- <tbody>{data.items.map(u=><tr key={u.id}><td><UserAvatar name={u.name}/> {u.name}</td><td>{u.email}</td><td><RoleIcon role={u.role}/></td><td>{u.status}</td><td>{u.lastLogin?date(u.lastLogin):'Never'}</td>
+ <tbody>{data.items.map(u=><tr key={u.id}><td><UserAvatar name={u.name}/> {u.name}</td><td>{u.email}</td><td><RoleIcon role={u.role}/></td><td><Status value={u.status}/></td><td>{u.lastLogin?date(u.lastLogin):'Never'}</td>
  <td>{u.id===me.id?'You':<button onClick={()=>{save.reset();edit(u)}}>Manage</button>}{u.status==="Pending"&&<button disabled={resend.isPending} onClick={()=>resend.mutate(u.id)}>Reissue invitation</button>}</td></tr>)}</tbody></table>
  {!data.items.length&&<p>No matching users.</p>}</section>
  <div className="toolbar">{data.total} users · Page {filter.page}

@@ -1,3 +1,9 @@
+import {crm} from './crm.js'
+import {planner} from './planner.js'
+import {projectDashboard} from './project.js'
+import {supportDashboard} from './support.js'
+import {salesDashboard} from './sales.js'
+import {managerDashboard} from './manager.js'
 import {inviteUser,invitation} from './invite.js'
 import {Router} from 'express'
 import {Prisma, PrismaClient, Role} from '@prisma/client'
@@ -36,6 +42,12 @@ export function workspace(db:PrismaClient){
   res.locals.need=(right:string)=>{if(!me.rights.includes(right))fail('Access denied',403)}
   next()
  })
+ api.use('/dashboard/project',projectDashboard(db))
+ api.use('/crm',crm(db))
+ api.use('/planner',planner(db))
+ api.use(supportDashboard(db))
+ api.use(salesDashboard(db))
+ api.use('/dashboard/manager',managerDashboard(db))
  const admin=Router()
  api.use('/manage',admin)
  admin.use((_,res,next)=>res.locals.me.role==='Admin'?next():res.sendStatus(403))
@@ -79,7 +91,7 @@ export function workspace(db:PrismaClient){
   const id=String(req.params.id),actor=res.locals.me.id
   const {transferTo,...fields}=profile.extend({transferTo:z.string().optional()}).strict().parse(req.body)
   if(id===actor)fail('Use your own profile for personal changes',403)
-  await db.$transaction(async tx=>{
+  const result=await db.$transaction(async tx=>{
    const before=await tx.user.findUniqueOrThrow({where:{id},select:userFields})
    if(before.status==='Pending'&&fields.status!=='Inactive')fail('Invitation acceptance required.')
    if(before.email!==fields.email)fail('Account email cannot be changed here.')
@@ -99,6 +111,8 @@ export function workspace(db:PrismaClient){
      const blocked=await tx.restriction.findMany({where:{role:target.role}})
      const grants=permitted(target.role,blocked.map(r=>r.code))
      if(leads.length&&!grants.includes('Update leads')||tickets&&!grants.includes('Update tickets')||customers&&!grants.includes('Read customers'))fail('Replacement lacks required permissions.')
+     const kinds=await tx.work.findMany({where:{ownerId:id,archived:false},select:{kind:true},distinct:['kind']})
+     if(kinds.some(w=>!grants.includes('Read '+w.kind)||w.kind==='tasks'&&!grants.includes('Update tasks')))fail('Replacement cannot access assigned work.')
      const targetData={ownerId:transferTo}
      await tx.followUp.updateMany({where:{ownerId:id,...current},data:targetData})
      await tx.lead.updateMany({where:{...open,ownerId:id},data:{...targetData,revision:{increment:1}}})
@@ -110,16 +124,18 @@ export function workspace(db:PrismaClient){
      await tx.audit.create({data:{actor,module:'Administration',action:'Work transferred',entityId:id,after:{transferTo,leads:leads.length,tickets,customers,work,reports}}})
     }
    }
-   const after=await tx.user.update({where:{id},data:fields,select:userFields})
+   const setup=before.status==='Inactive'&&fields.status==='Active'&&await tx.user.count({where:{id,passwordHash:'!'}})>0
+   const after=await tx.user.update({where:{id},data:setup?{...fields,status:'Pending'}:fields,select:userFields})
    await tx.session.deleteMany({where:{userId:id}})
    await tx.audit.create({data:{actor,module:'Administration',entityId:id,action:'User updated',before:JSON.parse(JSON.stringify(before)),after:JSON.parse(JSON.stringify(after))}})
+   return setup?invitation(tx,id,actor):{ok:true}
   },{isolationLevel:'Serializable'})
-  res.json({ok:true})
+  res.json(result)
  })
  api.get('/preferences',async(_,res)=>{
   const user=await db.user.findUniqueOrThrow({where:{id:res.locals.me.id},select:{name:true,emailAlerts:true}})
   const org=await db.organization.findUnique({where:{id:1}})
-  res.json({...user,organization:org?.name||'FollowFlow 360',smtp:!!(process.env.SMTP_URL&&process.env.MAIL_FROM)})
+  res.json({...user,organization:org?.name||'FollowFlow 360',smtp:!!(process.env.MAIL_ENABLED==='true'&&process.env.SMTP_URL&&process.env.MAIL_FROM)})
  })
  api.patch('/preferences',async(req,res)=>{
   const id=res.locals.me.id
@@ -238,7 +254,8 @@ export function workspace(db:PrismaClient){
      if(data.stage==='Won'){
       change.wonAt=new Date()
       change.booked=old.value
-      await tx.customer.create({data:{leadId:id,company:old.company,name:old.name,email:old.email,phone:old.phone,ownerId:old.ownerId}})
+      const converted=await tx.customer.create({data:{leadId:id,company:old.company,name:old.name,email:old.email,phone:old.phone,ownerId:old.ownerId}})
+      await tx.proposal.updateMany({where:{leadId:id},data:{customerId:converted.id,leadId:null,revision:{increment:1}}})
      }
      description='Moved to '+data.stage
     }
@@ -288,7 +305,7 @@ export function workspace(db:PrismaClient){
 }
 export async function scan(db:PrismaClient){
  const now=Date.now()
- const rows=await db.followUp.findMany({where:{...current,due:{lt:new Date(now)}},include:{lead:true,owner:true}})
+ const rows=await db.followUp.findMany({where:{...current,due:{lt:new Date(now)}},include:{lead:{select:{company:true,value:true}},owner:{select:{managerId:true}}}})
  const alerts:Prisma.AlertCreateManyInput[]=[]
  const admins=await db.user.findMany({where:{role:'Admin',status:'Active'},select:{id:true}})
  for(const f of rows){

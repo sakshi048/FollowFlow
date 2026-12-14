@@ -1,0 +1,4 @@
+CREATE TABLE "daily_reports" (
+ "day" TEXT PRIMARY KEY, "created" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+ "summary" JSONB NOT NULL
+);

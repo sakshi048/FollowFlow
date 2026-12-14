@@ -1,4 +1,6 @@
 'use client'
+import {Status} from './status'
+import {Notes} from './support-dashboard'
 import {useState} from 'react'
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query'
 import {workflows} from '@followflow/shared'
@@ -22,20 +24,21 @@ export default function Business({me,page}:{me:Account,page:string}){
  const client=useQueryClient()
  const can=(verb:string)=>me.rights.includes(verb+' '+kind)
  const {data,error}=useQuery({queryKey:['business',kind,me.id],queryFn:()=>api<Result>('records/'+kind),refetchInterval:60000})
- const [editing,set]=useState<Row|null|undefined>(),[status,choose]=useState('')
+ const [editing,set]=useState<Row|null|undefined>(()=>typeof window!=='undefined'&&can('Create')&&new URLSearchParams(window.location.search).get('create')==='1'?null:undefined),[status,choose]=useState<string>(workflows[kind][0])
  const [search,find]=useState(()=>typeof window==='undefined'?'':new URLSearchParams(window.location.search).get('q')||'')
+ const [notes,setNotes]=useState<Row|null>(null)
  const [filter,select]=useState(''),[notice,tell]=useState('')
  const save=useMutation({mutationFn:(body:unknown)=>api('records/'+kind,body),onSuccess:()=>{
   set(undefined);tell('Saved successfully');client.invalidateQueries()
  }})
  if(!data)return <p role="status">{error?.message||'Loading records…'}</p>
  const state=(r:Row)=>customers?r.state:r.archived?'Archived':r.status
- function open(r:Row|null){save.reset();tell('');set(r);choose(r?state(r):workflows[kind][0])}
+ function open(r:Row|null){save.reset();tell('');set(r);choose(r&&me.role==='Project'?(r.status==='To Do'?'In Progress':'Review'):r?state(r):workflows[kind][0])}
  const rows=data.rows.filter(r=>(!filter||state(r)===filter)&&[r.id,r.title,r.company,r.name,r.owner?.name,r.subject,r.priority,r.email].join(' ').toLowerCase().includes(search.toLowerCase()))
  const r=editing
- const states=tickets?r?[r.status,...next[r.status]]:['Open']:workflows[kind]
+ const states=me.role==='Project'&&r?[r.status==='To Do'?'In Progress':'Review']:tickets?r?[r.status,...next[r.status]]:['Open']:workflows[kind]
  const reopening=tickets&&r?.resolved&&status==='Open'
- const restricted=me.role==='Project'
+ const restricted=me.role==='Project'||(me.role==='Sales'&&kind==='tasks')
  function submit(e:React.FormEvent<HTMLFormElement>){
   e.preventDefault()
   const body:Record<string,unknown>=Object.fromEntries(new FormData(e.currentTarget))
@@ -44,7 +47,7 @@ export default function Business({me,page}:{me:Account,page:string}){
   if(!customers)body.customerId=body.customerId||null
   if(tickets)body.priority=body.priority||r?.priority
   if(ops){
-   body.projectId=body.projectId||null
+   body.projectId=restricted?r?.projectId:body.projectId||null
    body.due=new Date(body.due+':00+05:30').toISOString()
    body.archived=!!body.archived
    body.amount=body.amount||0
@@ -60,20 +63,21 @@ export default function Business({me,page}:{me:Account,page:string}){
  <tbody>{rows.map(item=>{
  const target=tickets?(item.responded?item.resolutionDue:item.responseDue):item.due
  const done=tickets?!!item.resolved:['Done','Completed','Cancelled','Archived'].includes(state(item))
- return <tr key={item.id}><td>{item.company||item.title||item.subject}</td><td>{item.owner?.name||'—'}</td><td>{state(item)}</td>
+ return <tr key={item.id}><td>{item.company||item.title||item.subject}</td><td>{item.owner?.name||'—'}</td><td><Status value={state(item)}/></td>
  <td className={!customers&&!done&&Date.parse(target)<Date.now()?'danger':''}>{customers?item.name:done&&tickets?'—':date(target)}</td>
- <td>{tickets?item.priority+' · '+(item.summary||item.nextAction):customers?item.email||item.phone:kind==='projects'?item.tasks.filter(t=>t.status==='Done').length+' / '+item.tasks.length+' tasks done':kind==='orders'? '₹'+Number(item.amount).toLocaleString('en-IN'):data.projects.find(p=>p.id===item.projectId)?.title}</td>
- <td>{can('Update')&&<button onClick={()=>open(item)}>Manage</button>}</td></tr>
+ <td>{tickets?<><Status value={item.priority}/> {item.summary||item.nextAction}</>:customers?item.email||item.phone:kind==='projects'&&!me.rights.includes('Read tasks')?'—':kind==='projects'?item.tasks.filter(t=>t.status==='Done').length+' / '+item.tasks.length+' tasks done':kind==='orders'? '₹'+Number(item.amount).toLocaleString('en-IN'):data.projects.find(p=>p.id===item.projectId)?.title}</td>
+ <td>{tickets&&<button onClick={()=>setNotes(item)}>Notes</button>}{can('Update')&&!(me.role==='Project'&&item.status==='Review')&&!(restricted&&kind==='tasks'&&item.status==='Done')&&<button onClick={()=>open(item)}>Manage</button>}</td></tr>
  })}</tbody></table>{!rows.length&&<p>No matching {kind}.</p>}</section>
+ {notes&&<Notes me={me} issues={[notes]} close={()=>setNotes(null)}/>}
  {editing!==undefined&&<Dialog title={(r?'Manage ':'Create ')+singular} close={()=>set(undefined)}><form onSubmit={submit}>
  {customers?<><label>Company<input required name="company" defaultValue={r?.company}/></label>
  <label>Contact name<input name="name" required defaultValue={r?.name}/></label><label>Email<input name="email" type="email" defaultValue={r?.email||''}/></label><label>Phone<input name="phone" defaultValue={r?.phone||''}/></label></>:
  <><label>{tickets?'Subject':'Name'}<input required readOnly={restricted} name={tickets?'subject':'title'} defaultValue={r?.subject||r?.title}/></label>
- <label>Customer<select name="customerId" defaultValue={r?.customerId||''}><option value="">None</option>
+ <label>Customer<select name="customerId" disabled={restricted} defaultValue={r?.customerId||''}><option value="">None</option>
  {r?.customerId&&!data.customers.some(c=>c.id===r.customerId)&&<option value={r.customerId}>Linked customer</option>}
  {data.customers.map(c=><option key={c.id} value={c.id}>{c.company}</option>)}</select></label></>}
  {can('Assign')&&<label>Owner<select required name="ownerId" defaultValue={r?.ownerId||me.id}>{data.owners.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>}
- <label>Status<select value={status} onChange={e=>choose(e.target.value)}>{states.filter(x=>x!=='Archived'||can('Archive')||r?.state==='Archived').map(x=><option key={x} value={x}>{x==='Open'&&r?.resolved?'Reopen':x}</option>)}</select></label>
+ <label>Status<select value={status} onChange={e=>choose(e.target.value)}>{states.filter(x=>!(restricted&&kind==='tasks'&&x==='Done')&&(x!=='Archived'||can('Archive')||r?.state==='Archived')).map(x=><option key={x} value={x}>{x==='Open'&&r?.resolved?'Reopen':x}</option>)}</select></label>
  {tickets&&<>
  <label>Type<select name="kind" defaultValue={r?.kind}>{['Incident','Service Request','Complaint','Technical Support','Access Request'].map(x=><option key={x}>{x}</option>)}</select></label>
  <label>Priority<select name="priority" defaultValue={r?.priority||'Medium'} disabled={!!r&&!reopening}>{['Critical','High','Medium','Low'].map(x=><option key={x}>{x}</option>)}</select></label>
@@ -82,7 +86,7 @@ export default function Business({me,page}:{me:Account,page:string}){
  <label>Next action<input required={!['Resolved','Closed'].includes(status)} name="nextAction" defaultValue={r?.nextAction||''}/></label>
  <label>Resolution summary<textarea name="summary" required={['Resolved','Closed'].includes(status)} defaultValue={r?.summary||''}/></label></>}
  {ops&&<>
- {kind==='tasks'&&<label>Project<select name="projectId" required defaultValue={r?.projectId||''}><option value="">Select project</option>
+ {kind==='tasks'&&<label>Project<select name="projectId" disabled={restricted} required defaultValue={r?.projectId||''}><option value="">Select project</option>
  {r?.projectId&&!data.projects.some(p=>p.id===r.projectId)&&<option value={r.projectId}>Assigned project</option>}
  {data.projects.map(p=><option key={p.id} value={p.id}>{p.title}</option>)}</select></label>}
  <label>Deadline (IST)<input type="datetime-local" name="due" readOnly={restricted} required defaultValue={deadline(r?.due||'')}/></label>

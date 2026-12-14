@@ -1,0 +1,80 @@
+.shell{--border:#dee6e4;--muted:#f2f6f5;--muted-foreground:#536662;--destructive:#b42335;--radius:14px;background:#f5f8f7;color:#142d27}
+.shell aside{background:linear-gradient(165deg,#10372f,#092c26 70%,#104135);padding:0 12px;isolation:isolate}
+.shell aside nav{margin:16px 0;min-height:0;flex:1;overflow:auto;scrollbar-width:thin}
+.shell aside nav a,.shell aside .module{min-height:42px;padding:10px 12px;font-size:14px;font-weight:550;gap:12px;margin:3px 0}
+.shell aside .subnav a{font-size:13px;padding-left:25px}
+.shell aside nav svg{width:19px;height:19px}
+.shell aside nav a[aria-current]{background:#cff584;color:#112e24;font-weight:700}
+.shell aside .signOut{margin-top:auto;width:100%;font-weight:600;font-size:14px;border-top:1px solid #ffffff36;padding:18px 14px;color:#f6fff7;border-radius:0}
+.shell aside .signOut:hover{color:#ffe5df;background:#ffffff10}
+.shell aside .signOut svg{width:19px}
+@media(min-width:851px){.shell aside{display:flex;flex-direction:column;overflow:hidden}.compact aside .signOut{justify-content:center;padding-inline:0}}
+.shell .workspaceHeader{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%) minmax(0,1fr);gap:12px;min-height:72px;background:white;position:sticky;top:0;z-index:15;padding:10px 18px;height:auto;box-shadow:0 2px 12px #12281d05}
+.workspaceHeader>button{justify-self:start}
+.shell .workspaceHeader .finder{width:100%;max-width:660px;justify-self:center;order:initial;margin:0}
+.shell .finder .field{background:#f6f8f8;border:1px solid #d6e0de;border-radius:40px;padding:3px 10px 3px 19px;gap:4px;height:44px}
+.shell .finder .field input{min-width:0;font-size:14px}
+.shell .finder .field:focus-within{background:white;outline:1px solid #83ab9c;box-shadow:0 3px 16px #182e2620}
+.shell .finder section{top:calc(100% + 8px);padding:6px;box-shadow:0 10px 30px #10282021}
+.shell .finder section a{display:flex;align-items:center;gap:8px;padding:10px;font-size:13px;overflow-wrap:anywhere;border-radius:9px}
+.shell .finder section a:hover,.shell .finder section a[aria-selected=true]{background:#ecf7e5}
+.shell .finder section small{margin-left:auto}
+.ffTools{display:flex;gap:9px;align-items:center;justify-content:flex-end;min-width:0}
+.shell .ffTools .fastLead{order:0;margin:0;font-size:13px;font-weight:600;padding:0 11px}
+.shell .ffTools .bell{margin:0}
+.ffTools .profileName{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shell .ffTitle{display:flex;align-items:center;gap:11px;font-size:clamp(23px,2vw,31px);letter-spacing:-.04em;line-height:1.25}
+.ffTitle svg{color:#197453;width:28px;height:28px}
+.shell main{min-width:0;gap:16px;padding:clamp(14px,2vw,30px)}
+.shell main>small{font-weight:550;color:#546b62}
+.shell main section{box-shadow:0 2px 5px #10302a06,0 5px 18px #10302a03}
+.shell main section h2{letter-spacing:-.025em}
+.shell main .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:white;border:1px solid var(--border);padding:12px;border-radius:13px;margin:0}
+.shell main .toolbar>input,.shell main .toolbar>select{width:auto;max-width:100%;min-width:0;min-height:39px;font-size:13px}
+.shell main .toolbar>input{flex:1 1 200px}
+.shell main .toolbar select{flex:0 1 auto}
+.shell main .toolbar button{min-height:38px;font-size:13px}
+.shell main .toolbar label{min-width:0}
+.shell main .toolbar input:focus,.shell main .toolbar select:focus{border-color:#36866a}
+.shell main tbody tr:hover{background:#f6faf7}
+.shell main th{color:#43574f;font-size:12px;font-weight:650;background:#f2f6f4}
+.shell main td{font-size:13px}
+.shell main td>button{display:inline-flex;font-size:13px;font-weight:600;border-radius:8px}
+.shell main td>button:hover,.crmFilters button[aria-pressed=true]{background:#e6f4e8}
+.shell main td:first-child{font-weight:550}
+.shell main .ffStatus{display:inline-flex;vertical-align:middle;align-items:center;gap:5px;max-width:100%;white-space:nowrap;padding:4px 9px;font-size:12px;font-weight:650;line-height:1.35;border-radius:20px;color:var(--ink);background:var(--wash)}
+.shell main .ffStatus svg{color:inherit;flex-shrink:0}
+.good{--ink:#10613b;--wash:#dcf7e7}.bad{--ink:#aa1b32;--wash:#ffe6eb}.wait{--ink:#865000;--wash:#fff1c9}.review{--ink:#6740ac;--wash:#f0e9ff}.info{--ink:#174f9b;--wash:#e3efff}.quiet{--ink:#475569;--wash:#edf1f5}
+.crmFilters{display:flex;gap:6px;flex-wrap:wrap}
+.crmFilters button{min-height:36px;gap:7px;background:white;border:1px solid var(--border);padding:4px 9px;border-radius:12px;font-size:13px}
+.crmFilters button[aria-pressed=true]{border-color:#529075}
+.crmDesk article{display:grid;grid-template-columns:minmax(220px,1fr) minmax(150px,.7fr) minmax(125px,.6fr);align-items:center;gap:12px}
+.crmDesk article .crmButtons{justify-content:flex-end;grid-column:3;grid-row:1}
+.crmDesk article>p{overflow-wrap:anywhere}
+.crmDesk article .crmHeading{min-width:0}
+.shell .lane{background:#eaf0ed;border:1px solid var(--border)}
+.shell .lane section:hover{border-color:#a1c1b0}
+.shell main .notice{flex-wrap:wrap;gap:10px}
+.shell main .danger{color:#b42335}
+.shell main dialog{box-shadow:0 18px 60px #132a2740;max-height:94dvh;overflow:auto}
+.shell main dialog label{color:#354d45}
+.shell main button,.shell main a{transition:background-color .15s,box-shadow .15s}
+@media(max-width:1480px){.shell .profileName{display:none}}
+@media(max-width:1140px){.shell .workspaceHeader{grid-template-columns:auto 1fr auto}.shell .ffTools{gap:5px}}
+@media(max-width:1020px){.crmDesk article{display:block}.crmDesk article .crmButtons{justify-content:flex-start}.shell .workspaceHeader{padding:8px 12px}}
+@media(max-width:850px){.compact aside nav{max-height:62dvh}.shell .workspaceHeader{min-height:56px}.shell main .toolbar>*{flex-wrap:wrap}}
+@media(max-width:630px){.shell .workspaceHeader{grid-template-columns:1fr auto;gap:6px}.shell .workspaceHeader .finder{grid-row:2;grid-column:1/-1}.shell .finder .field{height:39px}.shell .workspaceHeader .ffTools{grid-row:1;grid-column:2}.shell main section{min-width:0}.shell main .toolbar>input{flex-basis:100%}.shell main table{white-space:normal}.shell main section:has(>table){overflow:auto}.shell main section>table{min-width:600px}.shell main .notice>*{max-width:100%}}
+
+.ffInsights{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;font-size:14px}
+.ffNumbers{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.ffNumbers strong{display:block;font-size:clamp(19px,1.6vw,28px);overflow-wrap:anywhere;margin-top:8px}
+.ffNumbers section:nth-child(2){background:#fff4e0;color:#7e4c00}
+.ffNumbers section:nth-child(4){background:#ffedf0;color:#922438}
+.ffScroll{overflow:auto;max-height:390px}
+.ffTrend{display:flex;gap:12px;overflow-x:auto;margin:20px 0}
+.ffTrend>div{flex:1;text-align:center;font-size:12px;min-width:66px}
+.ffTrend small{white-space:nowrap;display:block;font-size:11px}
+.ffTrend>div>div{height:128px;display:flex;align-items:flex-end;justify-content:center;background:#f3f7f6;margin:5px 0}
+.ffTrend i{display:block;width:65%;background:linear-gradient(#70be81,#196545);border-radius:5px 5px 0 0}
+.ffInsights details{margin-bottom:14px}
+.ffInsights summary{cursor:pointer;color:var(--primary)}

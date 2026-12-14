@@ -1,3 +1,4 @@
+import {dailyReport,insights} from './insights.js'
 import {analytics} from './analytics.js'
 import {business,alerts} from './business.js'
 import {workspace,scan} from './workspace.js'
@@ -22,6 +23,7 @@ const blockedDemo=(email:string)=>email.endsWith('@followflow.test')&&!demoAllow
 const app=express(), api=express.Router()
 const origin=process.env.APP_ORIGIN||'http://localhost:3000'
 const secret=process.env.JWT_SECRET||''
+if(process.env.NODE_ENV==='production'&&(!origin.startsWith('https://')||process.env.LOCAL_DEMO==='true'))throw Error('Set HTTPS APP_ORIGIN and disable demo mode')
 if(secret.length<32) throw Error('Set JWT_SECRET to a random secret of at least 32 characters')
 const cookies={httpOnly:true,secure:origin.startsWith('https:'),sameSite:'lax' as const,path:'/api/v1'}
 const digest=(s:string)=>createHash('sha256').update(s).digest('hex')
@@ -39,7 +41,7 @@ api.use(express.json({limit:'1mb'}),cookieParser(),(req,res,next)=>{
  next()
 })
 api.get('/health',async(_,res)=>{await db.$queryRaw`SELECT 1`;res.json({database:'connected'})})
-api.use('/auth',rateLimit({windowMs:60000,limit:30,message:{error:'Wait a minute and retry.'}}))
+api.use('/auth',rateLimit({skip:req=>req.method==='GET',windowMs:60000,limit:30,message:{error:'Wait a minute and retry.'}}))
 api.post('/auth/signup',(_,res)=>res.status(403).json({error:'Invitation required.'}))
 api.post('/auth/accept-invite',async(req,res)=>{
  const {token:raw,password:plain}=z.object({token:z.string().length(64),password}).strict().parse(req.body)
@@ -67,7 +69,7 @@ api.post('/auth/login',async(req,res)=>{
  const user=await db.user.findUnique({where:{email:input.data.email}})
  if(!user || blockedDemo(user.email) || !await bcrypt.compare(input.data.password,user.passwordHash) )
   return res.status(401).json({error:'Email or password is incorrect.'})
- if(user.status==='Pending')return res.status(403).json({error:'Your account is waiting for administrator approval.'})
+ if(user.status==='Pending')return res.status(403).json({error:'Finish setting up your password using the invitation link.'})
  if(user.status!=='Active'||!user.role)return res.status(403).json({error:'Access is disabled. Contact your administrator.'})
  const raw=token()
  await db.$transaction([
@@ -132,6 +134,7 @@ api.use(async(req,res,next)=>{
  next()
 })
 api.use(workspace(db))
+api.use(insights(db))
 api.use(business(db))
 api.use('/imports',analytics(db))
 api.get('/auth/me',async(_,res)=>{
@@ -182,8 +185,30 @@ const handleError:express.ErrorRequestHandler=(err,_req,res,_next)=>{
  res.status(500).json({error:'Request failed. Please try again.'})
 }
 app.use(handleError)
-const tick=()=>Promise.all([scan(db),alerts(db)]).catch(()=>console.error('Follow-up scan failed'))
-setInterval(tick,60000).unref()
-tick()
+function schedule(label:string,delay:number,job:()=>Promise<unknown>){
+ let running=false
+ async function tick(){
+  if(running)return
+  running=true
+  try{
+   for(let attempt=0;attempt<3;attempt++){
+    try{await job();return}
+    catch(error){
+     const e=error as {code?:string,errorCode?:string,name?:string}
+     const code=e.code||e.errorCode||e.name||'Unknown'
+     const retry=attempt<2&&['P1001','P1002','P1008','P1017','P2024','P2034'].includes(code)
+     console.error(label,code,retry?'retrying':'failed')
+     if(!retry)return
+     await new Promise(resolve=>setTimeout(resolve,2000*(attempt+1)))
+    }
+   }
+  }finally{running=false}
+ }
+ setInterval(tick,delay).unref()
+ void tick()
+}
+if(process.env.DAILY_REPORTS==='true')schedule('Daily reports',900000,()=>dailyReport(db))
+schedule('Lead follow-ups',60000,()=>scan(db))
+schedule('Ticket and task alerts',60000,()=>alerts(db))
 app.listen(Number(process.env.PORT||4100),'127.0.0.1')
 

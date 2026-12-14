@@ -1,0 +1,14 @@
+.crmDesk{display:grid;gap:16px;min-width:0}
+.crmDesk .toolbar{margin:0}
+.crmDesk article{padding:15px 0;border-top:1px solid var(--border);overflow-wrap:anywhere}
+.crmHeading,.crmButtons{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.crmHeading>div:first-child{margin-right:auto}
+.crmHeading>span:last-child{background:#edf8e4;border-radius:18px;padding:5px 12px;color:#1a572f;font-weight:600;font-size:13px}
+.crmDesk p,.crmDesk details{font-size:14px;color:var(--muted-foreground);margin:6px 0}
+.crmDesk summary{cursor:pointer;color:var(--primary)}
+.crmButtons{gap:8px}
+.crmButtons button{background:#f0f6eb;font-size:13px;min-height:34px;padding:6px 12px}
+.crmButtons button:hover{background:#d4f478}
+.crmItem{padding:12px;display:grid;gap:10px;min-width:0;border:1px solid var(--border);border-radius:10px}
+.crmItem label{min-width:0;flex:1}
+.crmItem input{min-width:0;width:100%}

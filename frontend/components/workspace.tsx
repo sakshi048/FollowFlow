@@ -1,4 +1,5 @@
 'use client'
+import {Status} from './status'
 import {useState} from 'react'
 import Link from 'next/link'
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query'
@@ -100,13 +101,13 @@ export function Leads({me,board}:{me:Account,board:boolean}){
  {!data?<State error={error}/>:board?<div className="kanban">{lanes.map(stage=>{
  const rows=data.items.filter(r=>r.stage===stage)
  return <div className="lane" key={stage} onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();const row=data.items.find(i=>i.id===e.dataTransfer.getData('text/plain'));if(row)move(row,stage)}}>
- <b>{stage} · {rows.length}</b><p>{money(rows.reduce((a,r)=>a+Number(r.value),0))}</p>
+ <b><Status value={stage}/> {rows.length}</b><p>{money(rows.reduce((a,r)=>a+Number(r.value),0))}</p>
  {rows.map(r=><section key={r.id} draggable={!!r.actions.length&&can('Update')} onDragStart={e=>e.dataTransfer.setData('text/plain',r.id)}>{detail(r)}<p>{r.name} · {money(r.value)}</p><small>{r.owner.name}</small>
  {r.actions.length>0&&<p className={overdue(r)?'danger':''}>{date(r.actions[0].due)}</p>}</section>)}</div>
  })}</div>:<>
  <div className="toolbar">{[['All',data.all],['Active',data.active],['Overdue',data.late],['Won',data.won]].map(([label,n])=><button className={(filters.stage||'All')===label?'choice':''} key={label} onClick={()=>update('stage',label==='All'?'':String(label))}>{label} · {n}</button>)}</div>
  <section className="overflow-auto"><table><thead><tr>{['Company','Contact','Stage','Value','Owner','Next action','Due (IST)'].map(t=><th key={t}>{t}</th>)}</tr></thead><tbody>
- {data.items.map(r=><tr key={r.id}><td>{detail(r)}</td><td>{r.name}</td><td>{r.stage}</td><td>{money(r.value)}</td><td>{r.owner.name}</td><td>{r.actions[0]?.action||'—'}</td><td className={overdue(r)?'danger':''}>{r.actions[0]?date(r.actions[0].due):'—'}</td></tr>)}</tbody></table>
+ {data.items.map(r=><tr key={r.id}><td>{detail(r)}</td><td>{r.name}</td><td><Status value={r.stage}/></td><td>{money(r.value)}</td><td>{r.owner.name}</td><td>{r.actions[0]?.action||'—'}</td><td className={overdue(r)?'danger':''}>{r.actions[0]?date(r.actions[0].due):'—'}</td></tr>)}</tbody></table>
  {!data.total&&'No matching leads.'}</section><Pager page={page} total={data.total} size={12} set={go}/></>}
  {modal&&<Dialog title={l?.company||'New lead'} close={()=>show(null)}>
  {l&&k==='detail'?<>
@@ -140,8 +141,8 @@ function MoveFields({current,target}:{current:string,target?:string}){
 type Schedule={work:{title:string,kind:string,status:string,due:string}[],leads:{id:string,action:string,due:string,lead:{company:string}}[],tickets:{id:string,subject:string,status:string,owner:Account,priority:string,responseDue:string,resolutionDue:string,resolved:string|null,responded:string|null,nextAction:string}[]}
 const key=(s:string)=>new Date(Date.parse(s)+19800000).toISOString().slice(0,10)
 export function Records({page,me}:{page:string,me:Account}){
- const [search,set]=useState(()=>typeof window==='undefined'?'':new URLSearchParams(location.search).get('q')||''),[selected,pick]=useState(key(new Date().toISOString()))
- const personal=['my-day','calendar'].includes(page)
+ const [search,set]=useState(()=>typeof window==='undefined'?'':new URLSearchParams(location.search).get('q')||'')
+ const personal=false
  const report=['analytics','reports'].includes(page)
  const [from,start]=useState(''),[to,end]=useState('')
  const schedule=useQuery({queryKey:['schedule',personal,me.id],queryFn:()=>api<Schedule>('schedule?personal='+Number(personal)),enabled:!report,refetchInterval:60000})
@@ -159,7 +160,7 @@ export function Records({page,me}:{page:string,me:Account}){
   <label>To<input type="date" value={to} onChange={e=>end(e.target.value)}/></label></div>
   <small>IST · Leads and tickets by creation date, bookings by win date, follow-ups and operations by deadline.</small>
   {!stats.data?<State error={stats.error}/>:!rows.length&&<p>No report data available.</p>}
-  {rows.map(([group,status,count,value])=><div className="notice" key={group+':'+status}><span>{group} · {status}</span><progress max={max} value={count}/><b>{count} {value!==''?' · '+money(value):''}</b></div>)}
+  {rows.map(([group,status,count,value])=><div className="notice" key={group+':'+status}><span>{group} <Status value={String(status)}/></span><progress max={max} value={count}/><b>{count} {value!==''?' · '+money(value):''}</b></div>)}
   {page==='reports'&&me.rights.includes('Export reports')&&rows.length>0&&<button disabled={download.isPending} onClick={()=>download.mutate()}>Export CSV</button>}
   {download.error?.message}</section>
  }
@@ -170,20 +171,7 @@ export function Records({page,me}:{page:string,me:Account}){
  const finished=tickets.filter(t=>t.resolved)
  const met=finished.filter(t=>t.responded&&t.responded<=t.responseDue&&t.resolved!<=t.resolutionDue)
  const events=[...schedule.data.work.map(w=>({name:w.title,due:w.due,task:w.status,path:w.kind})),...leads.map(l=>({name:l.lead.company,due:l.due,task:l.action,path:'leads'})),...tickets.filter(t=>!t.resolved).map(t=>({name:t.subject,due:t.responded?t.resolutionDue:t.responseDue,task:t.nextAction,path:'service-desk'}))].sort((a,b)=>a.due.localeCompare(b.due))
- const today=key(new Date().toISOString())
  const list=(rows:typeof events)=>rows.length?rows.map((e,i)=><div key={i} className="notice"><div><Link href={'/'+e.path+'?q='+encodeURIComponent(e.name)}>{e.name}</Link><p>{e.task}</p></div><small className={Date.parse(e.due)<Date.now()?'danger':''}>{date(e.due)} IST</small></div>):<p>No deadlines.</p>
- if(personal){
-  const first=new Date(selected.slice(0,7)+'-01T00:00Z')
-  const days=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate()
-  function shift(n:number){const d=new Date(selected);if(page==='calendar'){d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+n)}else d.setUTCDate(d.getUTCDate()+n);pick(d.toISOString().slice(0,10))}
-  return <><div className="toolbar"><button aria-label="Previous" onClick={()=>shift(-1)}><ChevronLeft/></button><input aria-label="Selected date" type="date" value={selected} onChange={e=>{if(e.target.value)pick(e.target.value)}}/><button aria-label="Next" onClick={()=>shift(1)}><ChevronRight/></button><button onClick={()=>pick(today)}>Today</button></div>
-  {page==='calendar'&&<section className="dates">{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=><b key={x}>{x}</b>)}{Array.from({length:(first.getUTCDay()+6)%7},(_,i)=><span key={'blank'+i}/>)}{Array.from({length:days},(_,i)=>{
-   const day=selected.slice(0,8)+String(i+1).padStart(2,'0')
-   return <button key={day} className={day===selected?'today':''} onClick={()=>pick(day)}>{i+1}{events.some(e=>key(e.due)===day)&&<i/>}</button>
-  })}</section>}
-  <section><h2><CalendarDays/>My deadlines · {selected}</h2>{list(events.filter(e=>key(e.due)===selected))}</section>
-  {page==='my-day'&&<><section><h2>Earlier pending work</h2>{list(events.filter(e=>key(e.due)<selected))}</section><section><h2>Coming up</h2>{list(events.filter(e=>key(e.due)>selected).slice(0,8))}</section></>}</>
- }
  return <>{filter}{page==='sla'&&<section><h2>SLA compliance · {finished.length?Math.round(met.length/finished.length*1000)/10+'%':'—'}</h2>{met.length} of {finished.length} resolved tickets met both deadlines.</section>}
  <section><h2>Unresolved tickets · Next SLA deadline</h2>{list(events.filter(e=>matches(e.name)))}</section>
  {page==='service-desk'&&<section><h2>Ticket history</h2>{tickets.filter(t=>matches(t.subject+' '+t.id)).map(t=><div className="notice" key={t.id}><b>{t.subject}</b><span>{t.priority} · {t.owner.name} · {t.status}</span></div>)}</section>}</>

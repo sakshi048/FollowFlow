@@ -28,11 +28,11 @@ export default function Imports({me,quality}:{me:Account,quality:boolean}){
   const file=e.target.files?.[0]
   if(!file)return
   if(file.size>400000||!file.name.toLowerCase().endsWith('.csv'))return warn('Choose a CSV under 400 KB.')
-  set(await file.text())
+  const input=e.currentTarget;const text=await file.text();if(input.files?.[0]===file)set(text)
  }}/>
  <label>Assign to<select disabled={run.isPending} value={ownerId} onChange={e=>{run.reset();assign(e.target.value)}}>{owners.data?.map(o=><option key={o.id} value={o.id}>{o.name}</option>)}</select></label>
- <button className="primary" disabled={!csv||run.isPending} onClick={()=>run.mutate(false)}>Validate CSV</button></div>
- {run.isPending&&<p>Processing…</p>}<p role="alert">{error||run.error?.message}</p>
+ <button className="primary" disabled={!csv||run.isPending||!owners.data?.some(o=>o.id===ownerId)} onClick={()=>run.mutate(false)}>Validate CSV</button></div>
+ {owners.error&&<p role="alert">{owners.error.message}</p>}{run.isPending&&<p>Processing…</p>}<p role="alert">{error||run.error?.message}</p>
  {d&&<><h2>{d.valid} of {d.total} {run.variables?'imported':'valid'}</h2>
  {d.preview.map(r=><p key={r.email}>{r.company} · {r.name} · {r.email}</p>)}
  <Errors items={d.errors}/>

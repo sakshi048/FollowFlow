@@ -21,7 +21,7 @@ export function scope(role='', path=''){
  if(['data-import','data-quality'].includes(path)) return null
  if(role==='Manager') return 'team'
  if(group==='Overview'||group==='Analytics') return 'own'
- if(role==='Sales' && group==='CRM') return 'assigned'
+ if(role==='Sales' && (group==='CRM'||path==='tasks')) return 'assigned'
  if(path==='customers') return 'linked'
  if(role==='Support' && group==='Service Desk') return 'assigned'
  if(role==='Project' && ['projects','tasks'].includes(path)) return 'assigned'
@@ -35,11 +35,11 @@ export function pipeline(rows=[]){
  })
 }
 
-export const livePages=['dashboard','my-day','calendar','leads','pipeline','customers','users','roles','audit-logs','settings','notifications','service-desk','sla','analytics','reports','projects','tasks','orders','data-import','data-quality']
+export const livePages=['contacts','proposals','knowledge-base','dashboard','my-day','calendar','leads','pipeline','customers','users','roles','audit-logs','settings','notifications','service-desk','sla','analytics','reports','projects','tasks','orders','data-import','data-quality']
 const basic=['Read leads','Create leads','Update leads','Archive leads','Assign leads','Export leads','Read customers','Read audit','Read tickets','Read reports']
 export const workKinds=['projects','tasks','orders']
 export const extraRights=['customers','tickets',...workKinds].flatMap(kind=>['Read','Create','Update','Archive','Assign'].filter(a=>!(kind==='tickets'&&a==='Archive')).map(a=>a+' '+kind))
-export const rights=[...new Set([...basic,...extraRights,'Export reports'])]
+export const rights=[...new Set([...basic,'Read contacts','Create contacts','Update contacts','Archive contacts','Read proposals','Create proposals','Update proposals','Approve proposals',...extraRights,'Export reports'])]
 export const workflows={
  tickets:['Open','Assigned','In Progress','Waiting for Response','Resolved','Closed'],
  customers:['Active','Inactive','Archived'],
@@ -50,16 +50,21 @@ export const workflows={
 export function defaults(role=''){
  if(role==='Admin')return rights
  if(role==='Manager')return rights
- if(role==='Sales')return rights.filter(r=>/ (leads|customers|reports)$/.test(r)&&!r.startsWith('Assign')&&!r.startsWith('Archive'))
+ if(role==='Sales')return ['Read tasks','Update tasks',...rights.filter(r=>/ (leads|customers|contacts|proposals|reports)$/.test(r)&&!r.startsWith('Approve')&&!r.startsWith('Assign')&&!r.startsWith('Archive'))]
  if(role==='Support')return ['Read tickets','Create tickets','Update tickets','Read reports','Export reports']
  return role==='Project'?['Read reports','Export reports','Read projects','Read tasks','Update tasks']:[]
 }
 export function pageRight(path=''){
  if(workKinds.includes(path))return 'Read '+path
- return ({leads:'Read leads',pipeline:'Read leads',customers:'Read customers','audit-logs':'Read audit','service-desk':'Read tickets',sla:'Read tickets',reports:'Read reports',analytics:'Read reports'})[path]
+ return ({contacts:'Read contacts',proposals:'Read proposals','knowledge-base':'Read tickets',leads:'Read leads',pipeline:'Read leads',customers:'Read customers','audit-logs':'Read audit','service-desk':'Read tickets',sla:'Read tickets',reports:'Read reports',analytics:'Read reports'})[path]
 }
 
 export function transitions(stage=''){
  const index=stages.indexOf(stage)
  return index<0?[]:[stages[index+1]||'Won','Lost']
+}
+
+export const proposalSteps={
+ Draft:['Review','Withdrawn'],Review:['Approved','Returned','Withdrawn'],Returned:['Review','Withdrawn'],
+ Approved:['Sent','Withdrawn'],Sent:['Accepted','Declined'],Accepted:[],Declined:[],Withdrawn:[]
 }

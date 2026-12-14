@@ -1,0 +1,18 @@
+.supportView input[type=month]{width:auto;min-height:35px;font-size:13px}
+.supportView .mgrStats>div{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 12px;padding:16px;font-weight:600;background:linear-gradient(150deg,white,#f2fae9);border:1px solid #d7e7cf;border-radius:12px}
+.supportView .mgrStats>div:nth-child(4){background:linear-gradient(150deg,white,#fff6df);border-color:#f4e6c4}
+.supportView .mgrStats>div:nth-child(4) svg{color:#aa7600}
+.supportView .createdKey{color:#508121;font-weight:600}
+.deskStatus{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:center;min-height:32px}
+.deskStatus progress{width:100%;accent-color:var(--primary);height:13px;border:0;border-radius:10px;overflow:hidden}
+.deskStatus progress::-webkit-progress-bar{background:#eef4eb}
+.deskStatus progress::-webkit-progress-value{background:#288450;border-radius:10px}
+.deskStack{display:grid;gap:12px;align-content:start;min-width:0}
+.supportView .mgrActions button{display:grid;place-items:center;gap:7px;background:#effadb;font-weight:600;padding:14px 4px}
+.supportView .mgrLine b,.supportView h2 a{margin-left:auto}
+.supportView details{border-top:1px solid var(--border);padding:10px 0}
+.supportView summary{font-weight:600;cursor:pointer}
+.supportView details p{margin:8px 0 0;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.deskEvents{max-height:355px;overflow:auto}
+.supportView #queue{scroll-margin-top:90px}
+@container (max-width:620px){.supportView .mgrStats>div{padding:10px;gap:6px}}

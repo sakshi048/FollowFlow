@@ -1,0 +1,23 @@
+**
+!package.json
+!package-lock.json
+!serve.mjs
+!shared/
+!shared/**
+!frontend/
+!frontend/**
+!backend/
+!backend/**
+**/.env*
+**/.git
+**/node_modules
+**/.next
+**/dist
+**/.venv
+**/*.tsbuildinfo
+**/__pycache__
+**/*.log
+**/*.csv
+**/test data.md
+backend/demo.mjs
+backend/verify.mjs

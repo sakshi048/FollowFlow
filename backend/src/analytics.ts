@@ -29,7 +29,8 @@ export function analytics(db:PrismaClient){
    await tx.user.findUniqueOrThrow({where:{id:ownerId,status:'Active',role:{in:['Admin','Sales','Manager']}}})
    const seen=new Set<string>(),errors:{row:number,reason:string}[]=[],valid:z.infer<typeof row>[]=[]
    const existing=await tx.lead.findMany({where:{archivedAt:null,email:{in:rows.map((r:any)=>r.email),mode:'insensitive'}},select:{email:true}})
-   for(const l of existing)if(l.email)seen.add(l.email.toLowerCase())
+   const customers=await tx.customer.findMany({where:{state:{not:'Archived'},email:{in:rows.map((r:any)=>r.email),mode:'insensitive'}},select:{email:true}})
+   for(const l of [...existing,...customers])if(l.email)seen.add(l.email.toLowerCase())
    rows.forEach((r,i)=>{
     const parsed=row.safeParse(r)
     if(!parsed.success)errors.push({row:i+2,reason:'Invalid or missing '+parsed.error.issues.map(x=>x.path[0]).join(', ')})

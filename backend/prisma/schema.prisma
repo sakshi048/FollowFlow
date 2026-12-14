@@ -22,6 +22,8 @@ model User {
  name String
  email String @unique
  emailAlerts Boolean @default(false)
+ plannerItems PlannerItem[]
+ salesTargets SalesTarget[]
  ownedCustomers Customer[]
  work Work[]
  passwordHash String
@@ -76,6 +78,7 @@ model Audit {
 }
 
 model Lead {
+ proposals Proposal[]
  id String @id @default(uuid())
  email String?
  phone String?
@@ -147,6 +150,8 @@ model Ticket {
 }
 
 model Customer {
+ contacts CustomerContact[]
+ proposals Proposal[]
  ownerId String?
  owner User? @relation(fields:[ownerId],references:[id])
  company String?
@@ -198,4 +203,77 @@ model ImportJob {
  total Int
  imported Int
  errors Json
+}
+
+model SalesTarget {
+ ownerId String
+ owner User @relation(fields:[ownerId],references:[id])
+ month String
+ amount Decimal @db.Decimal(14,2)
+ deals Int
+ @@id([ownerId,month])
+ @@map("sales_targets")
+}
+
+model PlannerItem {
+ id String @id @default(uuid())
+ ownerId String
+ owner User @relation(fields:[ownerId],references:[id])
+ kind String
+ title String
+ details String
+ due DateTime @db.Timestamptz(3)
+ minutes Int
+ high Boolean @default(false)
+ done Boolean @default(false)
+ revision Int @default(0)
+ @@index([ownerId,due])
+ @@map("planner_items")
+}
+
+model CustomerContact {
+ id String @id @default(uuid())
+ customerId String
+ customer Customer @relation(fields:[customerId],references:[id])
+ name String
+ job String
+ email String
+ phone String
+ archived Boolean @default(false)
+ revision Int @default(0)
+ @@index([customerId])
+ @@map("customer_contacts")
+}
+model Proposal {
+ id String @id @default(uuid())
+ customerId String?
+ customer Customer? @relation(fields:[customerId],references:[id])
+ leadId String?
+ lead Lead? @relation(fields:[leadId],references:[id])
+ title String
+ status String @default("Draft")
+ feedback String @default("")
+ revision Int @default(0)
+ created DateTime @default(now()) @db.Timestamptz(3)
+ lines QuoteLine[]
+ @@index([leadId])
+ @@index([customerId])
+ @@map("proposals")
+}
+model QuoteLine {
+ proposalId String
+ proposal Proposal @relation(fields:[proposalId],references:[id],onDelete:Cascade)
+ position Int
+ description String
+ quantity Int
+ price Decimal @db.Decimal(14,2)
+ @@id([proposalId,position])
+ @@map("quote_lines")
+}
+
+model DailyReport {
+ day String @id
+ created DateTime @default(now()) @db.Timestamptz(3)
+ summary Json
+ @@map("daily_reports")
 }

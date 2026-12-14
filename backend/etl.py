@@ -1,10 +1,15 @@
 """Read CSV on stdin. Emit normalized candidates with spreadsheet row numbers."""
+import csv
 import io
 import json
 import sys
 import pandas as pd
 
 def normalize(raw):
+    records = list(csv.reader(io.StringIO(raw), strict=True))
+    headers = [s.strip().lower() for s in records[0]]
+    if len(headers)!=len(set(headers)) or any(len(r)!=len(headers) for r in records[1:]):
+        raise ValueError('Duplicate columns or inconsistent row lengths')
     table = pd.read_csv(io.StringIO(raw), dtype=str, keep_default_na=False, index_col=False)
     table.columns = table.columns.str.strip().str.lower()
     columns = ['company', 'name', 'email', 'value', 'action', 'due']

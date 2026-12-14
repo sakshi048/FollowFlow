@@ -1,3 +1,5 @@
+import {crmScope} from './crm.js'
+import {projectList,projectScope,memberUpdate} from './project.js'
 import {Router} from 'express'
 import {PrismaClient,Prisma,Role} from '@prisma/client'
 import {z} from 'zod'
@@ -44,13 +46,17 @@ export function business(db:PrismaClient){
   const kind=kindSchema.parse(req.params.kind)
   const {me,ids,scope}=res.locals
   access(me,kind)
+  if(me.role==='Project'&&kind==='projects'){
+   const rows=await projectList(db,me)
+   return res.json({rows:rows.map(row=>({...row,tasks:row.tasks??[]})),owners:[],projects:[],customers:[]})
+  }
   const canAssign=me.rights.includes('Assign '+kind)
   const owners=await db.user.findMany({where:{status:'Active',id:canAssign?(me.role==='Admin'?undefined:{in:ids}):me.id},select:member})
   const rows=kind==='customers'?await db.customer.findMany({where:scope,include:{owner:{select:member}},orderBy:{created:'desc'}}):
    kind==='tickets'?await db.ticket.findMany({where:scope,include:{owner:{select:member}},orderBy:{created:'desc'}}):
    await db.work.findMany({where:{...scope,kind},include:{owner:{select:member},tasks:{where:{...scope,archived:false},select:{status:true}}},orderBy:{due:'asc'}})
   const customers=me.rights.includes('Read customers')?await db.customer.findMany({where:{...scope,state:'Active'},select:{id:true,company:true}}):[]
-  const projects=kind==='tasks'&&me.rights.includes('Read projects')?await db.work.findMany({where:{...scope,kind:'projects',archived:false},select:{id:true,title:true}}):[]
+  const projects=kind==='tasks'&&me.rights.includes('Read projects')?await db.work.findMany({where:me.role==='Project'?projectScope(me):{...scope,kind:'projects',archived:false},select:{id:true,title:true}}):[]
   res.json({rows,owners:owners.filter(u=>u.role&&defaults(u.role).includes('Read '+kind)),customers,projects})
  })
  router.post('/records/:kind',async(req,res)=>{
@@ -109,7 +115,9 @@ export function business(db:PrismaClient){
     }
     if(kind==='tasks'&&!input.projectId)stop('Choose a project.')
     if(id&&kind==='projects'&&(input.archived||status==='Completed')&&await tx.work.count({where:{projectId:id,archived:false,status:{not:'Done'}}}))stop('Complete outstanding tasks first.')
-    if(me.role==='Project'&&before&&'title' in before){
+    if((me.role==='Project'||(me.role==='Sales'&&kind==='tasks'))&&before&&'title' in before){
+     if(kind==='tasks'&&(status==='Done'||before.status==='Done'))stop('Completed tasks require manager approval.',403)
+     if(me.role==='Project')return memberUpdate(tx,me,before.id,status)
      after=await tx.work.update({where:{id:before.id},data:{status}})
     }else{
      after=id?await tx.work.update({where:{id},data:input}):await tx.work.create({data:{...input,kind}})
@@ -127,10 +135,13 @@ export function business(db:PrismaClient){
   const contains={contains:q,mode:'insensitive' as const}
   const rows:{path:string,label:string}[]=[]
   const can=(k:string)=>me.rights.includes('Read '+k)
+  const crm=crmScope(me,res.locals.ids)
+  if(can('contacts'))for(const c of await db.customerContact.findMany({where:{archived:false,customer:{is:crm.customer},OR:[{name:contains},{email:contains},{phone:contains}]},select:{name:true},take:5}))rows.push({path:'contacts',label:c.name})
+  if(can('proposals'))for(const p of await db.proposal.findMany({where:{...crm.proposals,title:contains},select:{title:true},take:5}))rows.push({path:'proposals',label:p.title})
   if(can('leads'))for(const l of await db.lead.findMany({where:{...scope,archivedAt:null,OR:[{company:contains},{name:contains},{email:contains}]},take:6}))rows.push({path:'leads',label:l.company})
   if(can('customers'))for(const l of await db.customer.findMany({where:{...scope,OR:[{company:contains},{name:contains}]},take:6}))rows.push({path:'customers',label:l.company||l.id})
   if(can('tickets'))for(const t of await db.ticket.findMany({where:{...scope,OR:[{subject:contains},{id:contains}]},take:6}))rows.push({path:'service-desk',label:t.subject})
-  for(const kind of workKinds.filter(can))for(const t of await db.work.findMany({where:{...scope,kind,title:contains},take:4}))rows.push({path:kind,label:t.title})
+  for(const kind of workKinds.filter(can))for(const t of await db.work.findMany({where:{...(me.role==='Project'&&kind==='projects'?projectScope(me):scope),kind,title:contains},take:4}))rows.push({path:kind,label:t.title})
   res.json(rows)
  })
  return router
