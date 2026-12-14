@@ -1,0 +1,23 @@
+"""Read CSV on stdin. Emit normalized candidates with spreadsheet row numbers."""
+import io
+import json
+import sys
+import pandas as pd
+
+def normalize(raw):
+    table = pd.read_csv(io.StringIO(raw), dtype=str, keep_default_na=False, index_col=False)
+    table.columns = table.columns.str.strip().str.lower()
+    columns = ['company', 'name', 'email', 'value', 'action', 'due']
+    if not set(columns).issubset(table.columns) or len(table)>500 or not len(table):
+        raise ValueError('Use the template with 1–500 rows.')
+    table = table[columns].apply(lambda col: col.str.strip())
+    table['email'] = table.email.str.lower()
+    dates = pd.to_datetime(table.due, format='%Y-%m-%d %H:%M', errors='coerce')
+    table['due'] = dates.dt.tz_localize('Asia/Kolkata').dt.tz_convert('UTC').dt.strftime('%Y-%m-%dT%H:%M:%SZ').fillna('')
+    return table.to_dict(orient='records')
+
+if __name__ == '__main__':
+    try:
+        print(json.dumps(normalize(sys.stdin.buffer.read().decode('utf-8-sig'))))
+    except Exception:
+        print('null')

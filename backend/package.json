@@ -1,0 +1,6 @@
+{
+ "name":"backend","private":true,"type":"module",
+ "scripts":{"dev":"tsx watch src/server.ts","check":"tsc --noEmit","generate":"prisma generate","migrate":"prisma migrate dev","admin":"tsx src/admin.ts"},
+ "dependencies":{"@followflow/shared":"1.0.0","@prisma/client":"^6.19.0","bcrypt":"^6","cookie-parser":"^1.4.7","dotenv":"^17","express":"^5","express-rate-limit":"^8","jsonwebtoken":"^9","nodemailer":"^7","zod":"^4"},
+ "devDependencies":{"@types/bcrypt":"^6","@types/cookie-parser":"^1","@types/express":"^5","@types/jsonwebtoken":"^9","@types/nodemailer":"^7","prisma":"^6.19.0","tsx":"^4"}
+}

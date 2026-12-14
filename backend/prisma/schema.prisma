@@ -1,0 +1,201 @@
+generator client {
+ provider = "prisma-client-js"
+}
+datasource db {
+ provider = "postgresql"
+ url = env("DATABASE_URL")
+}
+enum Role {
+ Admin
+ Manager
+ Sales
+ Support
+ Project
+}
+enum Status {
+ Pending
+ Active
+ Inactive
+}
+model User {
+ id String @id @default(uuid())
+ name String
+ email String @unique
+ emailAlerts Boolean @default(false)
+ ownedCustomers Customer[]
+ work Work[]
+ passwordHash String
+ role Role?
+ status Status @default(Pending)
+ managerId String?
+ manager User? @relation("Team", fields:[managerId], references:[id])
+ team User[] @relation("Team")
+ lastLogin DateTime? @db.Timestamptz(3)
+ created DateTime @default(now()) @db.Timestamptz(3)
+ sessions Session[]
+ alerts Alert[]
+ leads Lead[]
+ tickets Ticket[]
+ actions FollowUp[]
+ @@index([managerId])
+ @@map("users")
+}
+model Session {
+ digest String @id
+ userId String
+ user User @relation(fields:[userId], references:[id])
+ purpose String
+ expires DateTime @db.Timestamptz(3)
+ @@index([userId,purpose])
+ @@map("tokens")
+}
+model Alert {
+ id String @id @default(uuid())
+ userId String
+ user User @relation(fields:[userId], references:[id])
+ eventKey String
+ message String
+ path String
+ sentAt DateTime? @db.Timestamptz(3)
+ dismissed Boolean @default(false)
+ read Boolean @default(false)
+ created DateTime @default(now()) @db.Timestamptz(3)
+ @@unique([userId,eventKey])
+ @@map("notifications")
+}
+model Audit {
+ id String @id @default(uuid())
+ module String @default("System")
+ actor String?
+ action String
+ entityId String
+ before Json?
+ after Json?
+ created DateTime @default(now()) @db.Timestamptz(3)
+ @@map("audit_logs")
+}
+
+model Lead {
+ id String @id @default(uuid())
+ email String?
+ phone String?
+ source String @default("Manual")
+ priority String @default("Medium")
+ notes String @default("")
+ revision Int @default(0)
+ customer Customer?
+ company String
+ name String
+ ownerId String
+ owner User @relation(fields:[ownerId],references:[id])
+ stage String @default("New")
+ value Decimal @db.Decimal(14,2)
+ created DateTime @default(now()) @db.Timestamptz(3)
+ wonAt DateTime? @db.Timestamptz(3)
+ booked Decimal? @db.Decimal(14,2)
+ lostReason String?
+ archivedAt DateTime? @db.Timestamptz(3)
+ actions FollowUp[]
+ @@index([stage,ownerId])
+ @@index([wonAt])
+ @@map("leads")
+}
+model FollowUp {
+ id String @id @default(uuid())
+ leadId String
+ lead Lead @relation(fields:[leadId],references:[id])
+ ownerId String
+ owner User @relation(fields:[ownerId],references:[id])
+ action String
+ due DateTime @db.Timestamptz(3)
+ completed DateTime? @db.Timestamptz(3)
+ outcome String?
+ cancelled Boolean @default(false)
+ @@index([ownerId,due])
+ @@map("follow_ups")
+}
+model SlaPolicy {
+ priority String @id
+ responseMinutes Int
+ resolutionMinutes Int
+ tickets Ticket[]
+ @@map("sla_policies")
+}
+model Ticket {
+ id String @id @default(uuid())
+ cycle Int @default(1)
+ customerId String?
+ customer Customer? @relation(fields:[customerId], references:[id])
+ description String @default("")
+ kind String @default("Incident")
+ subject String
+ ownerId String
+ owner User @relation(fields:[ownerId],references:[id])
+ priority String
+ policy SlaPolicy @relation(fields:[priority],references:[priority])
+ status String @default("Open")
+ created DateTime @default(now()) @db.Timestamptz(3)
+ responseDue DateTime @db.Timestamptz(3)
+ resolutionDue DateTime @db.Timestamptz(3)
+ responded DateTime? @db.Timestamptz(3)
+ resolved DateTime? @db.Timestamptz(3)
+ summary String?
+ nextAction String?
+ @@index([ownerId,status])
+ @@index([resolutionDue])
+ @@map("tickets")
+}
+
+model Customer {
+ ownerId String?
+ owner User? @relation(fields:[ownerId],references:[id])
+ company String?
+ name String?
+ email String?
+ phone String?
+ state String @default("Active")
+ tickets Ticket[]
+ work Work[]
+ id String @id @default(uuid())
+ leadId String? @unique
+ lead Lead? @relation(fields:[leadId],references:[id])
+ created DateTime @default(now()) @db.Timestamptz(3)
+ @@map("customers")
+}
+model Restriction {
+ role Role
+ code String
+ @@id([role,code])
+ @@map("restrictions")
+}
+
+model Organization {
+ id Int @id @default(1)
+ name String
+}
+model Work {
+ id String @id @default(uuid())
+ kind String
+ title String
+ ownerId String
+ owner User @relation(fields:[ownerId],references:[id])
+ projectId String?
+ project Work? @relation("ProjectTasks",fields:[projectId],references:[id])
+ tasks Work[] @relation("ProjectTasks")
+ customerId String?
+ customer Customer? @relation(fields:[customerId],references:[id])
+ due DateTime @db.Timestamptz(3)
+ status String
+ amount Decimal @default(0) @db.Decimal(14,2)
+ archived Boolean @default(false)
+ @@index([kind,ownerId])
+ @@map("operations")
+}
+model ImportJob {
+ id String @id @default(uuid())
+ actor String
+ created DateTime @default(now()) @db.Timestamptz(3)
+ total Int
+ imported Int
+ errors Json
+}
