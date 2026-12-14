@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FollowFlow 360 · Workspace preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f8fafc;color:#1e293b;font:15px/1.5 Inter,system-ui}aside{position:fixed;inset:0 auto 0 0;width:224px;background:#0f172a;color:white;padding:28px 16px;overflow:auto}strong{font-size:21px;letter-spacing:-1px;padding:10px}em{color:#a5b4fc;font-style:normal}nav{margin-top:44px}button,input,select{font:inherit;border:1px solid #dde3ef;border-radius:9px;padding:10px 15px;background:white;color:inherit}button{cursor:pointer;font-weight:550}button:hover{background:#eef2ff;color:#3730a3}nav button{color:#cbd5e1;text-align:left;width:100%;background:none;border:0;margin:2px 0}nav i{display:inline-block;width:31px;font:20px system-ui}button.active,.primary{background:#4f46e5;color:white;border-color:#4f46e5}small,label{color:#64748b;font-size:13px}aside small{color:#a5b4cb;display:block;margin:30px 12px 8px;font-size:11px;letter-spacing:1.6px}main{margin-left:224px;padding:32px 4vw;max-width:1650px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin:24px 0}h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-1px}h2{font-size:17px;margin-bottom:16px}.grid,.split{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}.split{grid-template-columns:1.45fr 1fr}section,.metric{padding:22px;background:white;border:1px solid #e2e8f0;border-radius:15px;box-shadow:0 3px 6px #0f172a04;min-width:0}.metric{text-align:left;font-size:clamp(18px,2vw,29px);letter-spacing:-.6px}.metric small{display:block;letter-spacing:0;font-weight:500;margin-bottom:10px}.risk{color:#be4236}.line{display:grid;grid-template-columns:1.3fr 1.2fr 1fr;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid #edf0f7;border-radius:0;gap:10px;padding:16px 0;font-size:14px;overflow-wrap:anywhere}.line span:last-child{text-align:right}.line small,.card small{display:block;font-weight:400}mark{border-radius:6px;padding:4px 7px;background:#eef2ff;color:#4338ca;font-size:12px}.track{background:#f1f5f9;height:9px;border-radius:6px;margin:8px 0 18px}.track div{height:100%;background:#6366f1;border-radius:6px}.board{display:flex;gap:12px;overflow:auto;padding-bottom:15px}.lane{flex:0 0 215px;background:#edf1f8;border-radius:12px;padding:14px;min-height:350px}.card{width:100%;margin-top:14px;text-align:left;overflow-wrap:anywhere}.card p{margin:12px 0}dialog{color:inherit;width:min(440px,100%);max-width:100%;max-height:100%;height:100%;margin:0 0 0 auto;border:0;padding:28px}dialog::backdrop{background:#0f172a70}label{display:block;margin:14px 0}input,select{width:100%;color:#1e293b;display:block;margin-top:5px}.muted{color:#64748b;font-size:14px}#notice{color:#166534;margin:10px 0}#search{max-width:380px;margin-bottom:16px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}@media(max-width:740px){aside{position:static;width:auto;padding:14px}nav{display:flex;overflow:auto;margin-top:12px}nav button{white-space:nowrap;width:auto}aside small{display:none}main{margin:0;padding:16px}section,.metric{padding:14px}.grid{gap:8px}h1{font-size:24px}.line{font-size:12px}.line small{font-size:11px}header button{white-space:nowrap}}
+</style>
+<aside><strong><em>◩</em> FollowFlow <em>360</em></strong><nav id="nav"></nav></aside>
+<main><div class="row"><small>Workspace &nbsp; / &nbsp; Interactive preview</small><mark>Demo data</mark></div>
+<header><div><h1 id="title"></h1><p class="muted" id="sub"></p></div><button class="primary" onclick="edit()">＋ Add lead</button></header>
+<div role="status" id="notice"></div><div id="view"></div></main>
+<dialog id="drawer"><form id="form"></form></dialog>
+<script>
+const $=id=>document.getElementById(id), stages=['New','Contacted','Qualified','Proposal Sent','Negotiation','Won','Lost']
+const pages=['Dashboard','My Day','Leads','Pipeline','Customers','Service desk','Audit logs']
+const icons=['⊞','◷','◎','▥','♧','◇','≡']
+const money=n=>'₹'+Number(n).toLocaleString('en-IN')
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const leads=[
+ ['Orbit Labs',185000,4,-6,'Confirm pricing'],
+ ['Fern Studio',92000,2,-3,'Schedule demo'],
+ ['Northstar Foods',125000,3,-1,'Review quote'],
+ ['Harbor Works',68000,0,0,'Call buyer'],
+ ['Indigo Mills',210000,2,0,'Confirm scope'],
+ ['Cedar Health',85000,1,1,'Send case study'],
+ ['Nova Textiles',140000,5,0,''],
+ ['Lime Design',64000,0,2,'Introduce team']
+].map(([name,value,s,due,action],id)=>({id,name,value,stage:stages[s],due,action,owner:'Asha Rao'}))
+let page=0,historyItems=['Nova Textiles · Converted to customer'],resolution=''
+const open=l=>!['Won','Lost'].includes(l.stage),sum=a=>a.reduce((s,l)=>s+l.value,0)
+const when=d=>d<0?(-d)+'d overdue':d===0?'Today':d===1?'Tomorrow':'In '+d+' days'
+function rows(list){return list.map(l=>'<button class="line" onclick="edit('+l.id+')"><span>'+esc(l.name)+'<small>'+money(l.value)+'</small></span><span>'+esc(open(l)?l.action:l.stage)+'<small>'+esc(l.owner)+'</small></span><span class="'+(l.due<0&&open(l)?'risk':'')+'">'+(open(l)?when(l.due):l.stage)+'<small>'+(open(l)?l.due<=-5?'Review owner':l.due<=-2?'Escalated':l.stage:'')+'</small></span></button>').join('')||'<p>No matching records.</p>'}
+function panel(title,body){return '<section><h2>'+title+'</h2>'+body+'</section>'}
+function render(p=page,msg=''){
+ page=p
+ const active=leads.filter(open),due=active.filter(l=>l.due<=0).sort((a,b)=>a.due-b.due),late=due.filter(l=>l.due<0)
+ $('nav').innerHTML=pages.map((n,i)=>({0:'<small>OVERVIEW</small>',2:'<small>SALES</small>',5:'<small>SUPPORT & ADMIN</small>'}[i]||'')+'<button class="'+(i===p?'active':'')+'" onclick="render('+i+')"><i aria-hidden="true">'+icons[i]+'</i>'+n+'</button>').join('')
+ $('title').textContent=pages[p]
+ $('sub').textContent=['Sales and service overview','Asha Rao · Due today and overdue','Select a record to edit its next action','Select a card to change stage','Won opportunities','Customer support queue','Changes in this preview'][p]
+ $('notice').textContent=msg
+ let html=''
+ if(p===0){
+ html='<div class="grid">'+[['Open leads',active.length,2],['Pipeline value',money(sum(active)),3],['Value at risk',money(sum(late)),1],['Open tickets',resolution?0:1,5]].map(([label,v,i])=>'<button class="metric '+(i===1?'risk':'')+'" onclick="render('+i+')"><small>'+label+'</small>'+v+'</button>').join('')+'</div><div class="split">'+panel('Follow-ups due · '+due.length,rows(due)+'<button onclick="render(1)">Open My Day →</button>')+panel('Pipeline by stage',stages.slice(0,5).map(s=>{
+ const v=sum(active.filter(l=>l.stage===s))
+ return '<div class="row"><small>'+s+'</small><b>'+money(v)+'</b></div><div class="track"><div style="width:'+100*v/Math.max(sum(active),1)+'%"></div></div>'
+ }).join('')+'<small>Share of open deal value</small>')+'</div>'+panel('Recent activity',esc(historyItems[0]))
+ }
+ if(p===1)html=panel(late.length+' overdue · '+money(sum(late))+' at risk',rows(due))
+ if(p===2)html=panel('All leads · '+leads.length,'<input id="search" type="search" aria-label="Search companies" placeholder="Search companies"><div id="results">'+rows(leads)+'</div>')
+ if(p===3)html='<div class="board">'+stages.map(s=>{
+ const a=leads.filter(l=>l.stage===s)
+ return '<div class="lane"><b>'+s+' · '+a.length+'</b><br><small>'+money(sum(a))+'</small>'+a.map(l=>'<button class="card" onclick="edit('+l.id+')">'+esc(l.name)+'<p>'+money(l.value)+'</p><small>'+esc(l.owner)+'</small><small>'+(open(l)?when(l.due):l.stage)+'</small></button>').join('')+'</div>'
+ }).join('')+'</div>'
+ if(p===4)html=panel('Customer directory',rows(leads.filter(l=>l.stage==='Won')))
+ if(p===5)html=panel('Ticket #104 · Nova Textiles','<mark>High</mark> &nbsp; Invoice download unavailable<p style="margin:18px 0">'+(resolution?'Resolved · '+esc(resolution):'Assigned to Dev Shah · Check invoice link within 30 min')+'</p><button onclick="ticket()">'+(resolution?'Reopen':'Resolve ticket')+'</button>')
+ if(p===6)html=panel('Latest first',historyItems.map(x=>'<p style="padding:12px 0">'+esc(x)+'</p>').join(''))
+ $('view').innerHTML=html
+ if(p===2)$('search').oninput=e=>$('results').innerHTML=rows(leads.filter(l=>l.name.toLowerCase().includes(e.target.value.toLowerCase())))
+}
+function show(title,fields,save){
+ $('form').innerHTML='<div class="row"><h2>'+title+'</h2><button type="button" aria-label="Close" onclick="document.getElementById(\'drawer\').close()">×</button></div>'+fields+(save?'<button class="primary">Save changes</button>':'')
+ $('form').onsubmit=e=>{e.preventDefault();save(Object.fromEntries(new FormData(e.target)));$('drawer').close()}
+ $('drawer').showModal()
+}
+function field(label,k,v='',type='text'){return '<label>'+label+'<input required name="'+k+'" value="'+esc(v)+'" type="'+type+'" '+(type==='number'?'min="0" step="0.01"':'pattern=".*[^ ]+.*" maxlength="100"')+'></label>'}
+function select(label,k,a,v){return '<label>'+label+'<select name="'+k+'">'+a.map(x=>'<option '+(x===v?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function edit(id){
+ const l=leads[id]||{id:leads.length,name:'',value:0,owner:'Asha Rao',action:'',stage:'New',due:0}
+ if(!open(l))return show(esc(l.name),'<p>'+l.stage+' · '+money(l.value)+'</p><p>'+esc(l.reason||l.owner)+'</p>')
+ show(id==null?'Add lead':'Lead details',field('Company','name',l.name)+field('Deal value (₹)','value',l.value,'number')+'<p>Owner · Asha Rao</p>'+select('Stage','stage',stages,l.stage)+'<div id="next">'+(id==null?'':select('Follow-up outcome','outcome',['No change','Interested','No Response','Meeting Scheduled','Proposal Requested','Call Back Later','Not Interested']))+field('Next action','action',l.action)+select('Deadline','deadline',[...new Set([when(l.due),'Today','Tomorrow','In 2 days'])],when(l.due))+'</div><div id="lost">'+field('Lost reason','reason')+'</div>',d=>{
+ const due=d.deadline==='Tomorrow'?1:d.deadline==='Today'?0:d.deadline==='In 2 days'?2:l.due
+ leads[l.id]={...l,...d,value:Number(d.value),due}
+ const msg=d.name+' · '+(d.stage==='Won'?'Converted to customer':d.stage==='Lost'?'Lost · '+d.reason:d.stage+' · '+(d.outcome&&d.outcome!=='No change'?d.outcome+' · ':'')+d.action+' · '+when(due))
+ historyItems.unshift(msg);render(page,msg)
+ })
+ const f=$('form').elements
+ function sync(){
+ for(const [key,hide] of [['next',['Won','Lost'].includes(f.stage.value)],['lost',f.stage.value!=='Lost']]){
+ $(key).hidden=hide;$(key).querySelectorAll('input,select').forEach(x=>x.disabled=hide)
+ }
+ if(f.outcome)for(const o of f.deadline.options)o.disabled=f.outcome.value!=='No change'&&o.text.includes('overdue')
+ if(f.deadline.selectedOptions[0]?.disabled)f.deadline.value='Today'
+ }
+ f.stage.onchange=sync;if(f.outcome)f.outcome.onchange=sync;sync()
+}
+function ticket(){
+ if(resolution){resolution='';historyItems.unshift('#104 · Reopened');return render()}
+ show('Resolve #104',field('Resolution summary','summary'),d=>{resolution=d.summary;historyItems.unshift('#104 · Resolved · '+resolution);render()})
+}
+render()
+</script></html>
