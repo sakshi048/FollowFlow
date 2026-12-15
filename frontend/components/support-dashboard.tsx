@@ -1,4 +1,5 @@
 'use client'
+import {istMonth as current} from '@followflow/shared'
 import {Status} from './status'
 import {useState} from 'react'
 import {useQuery,useQueryClient,useMutation} from '@tanstack/react-query'
@@ -15,7 +16,6 @@ type Summary={
  priorities:Slice[],statuses:Slice[],days:{day:number,created:number,resolved:number}[],
  activity:{id:string,entityId:string,subject:string,action:string,created:string}[]
 }
-const current=()=>new Date(Date.now()+19800000).toISOString().slice(0,7)
 const palette=['#9e1844','#e44e42','#f4b631','#67b548']
 const guides=[
  ['Respond to a new ticket','Open Tickets and select Manage. Confirm the owner and next action. Move Open to Assigned, then In Progress when you respond. This records the first response time.'],

@@ -31,7 +31,7 @@ function permitted(role:Role,blocked:string[]){
 }
 export function workspace(db:PrismaClient){
  const api=Router()
- api.use(async(req,res,next)=>{
+ api.use(async(_req,res,next)=>{
   const me=res.locals.me
   const blocked=await db.restriction.findMany({where:{role:me.role}})
   me.rights=permitted(me.role,blocked.map(b=>b.code))

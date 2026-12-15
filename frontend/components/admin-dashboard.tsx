@@ -1,4 +1,5 @@
 'use client'
+import {formatRupees as money,compactRupees as short,istDay} from '@followflow/shared'
 import {useState} from 'react'
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query'
 import {Area,AreaChart,Bar,BarChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts'
@@ -15,11 +16,9 @@ type Data={
  sla:{met:number,total:number}
  activity:{id:string,action:string,created:string,entityId:string}[]
 }
-const money=(n:number)=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})
-const short=(n:number)=>n>=100000?'₹'+Number((n/100000).toFixed(2))+'L':money(n)
 const ist=(s:string)=>new Date(s).toLocaleString('en-IN',{timeZone:'Asia/Kolkata',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})
 const key=(d:Date)=>d.toISOString().slice(0,10)
-const day=(s:string)=>key(new Date(Date.parse(s)+19800000))
+const day=(s:string)=>istDay(new Date(s))
 const monthName=(d:Date)=>d.toLocaleDateString('en-IN',{timeZone:'UTC',month:'short',year:'numeric'})
 function Calendar({data,show}:{data:Data,show:(title:string,items:Item[])=>void}){
  const today=day(data.asOf)

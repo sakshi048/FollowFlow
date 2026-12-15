@@ -1,9 +1,8 @@
 import {Router} from 'express'
 import {PrismaClient} from '@prisma/client'
 import {z} from 'zod'
-import {stages} from '@followflow/shared'
+import {stages,istDay,istMonth} from '@followflow/shared'
 
-const monthKey=(date:Date)=>new Date(+date+19800000).toISOString().slice(0,7)
 const monthInput=z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/)
 const key=(ownerId:string,month:string)=>({ownerId_month:{ownerId,month}})
 
@@ -13,7 +12,7 @@ export function salesDashboard(db:PrismaClient){
   const {me}=res.locals
   if(me.role!=='Sales')return res.sendStatus(403)
   const now=new Date()
-  const month=monthInput.default(monthKey(now)).parse(req.query.month)
+  const month=monthInput.default(istMonth(now)).parse(req.query.month)
   const trend=Array.from({length:6},(_,i)=>{
    const d=new Date(month+'-01T00:00:00Z')
    d.setUTCMonth(d.getUTCMonth()-5+i)
@@ -41,14 +40,14 @@ export function salesDashboard(db:PrismaClient){
    const bucket=byStage.find(b=>b.stage===row.stage)
    if(bucket){bucket.count++;paise+=Math.round(Number(row.value)*100)}
    if(row.stage==='Won'&&row.wonAt){
-    const booked=monthKey(row.wonAt)
+    const booked=istMonth(row.wonAt)
     if(booked===month)won++
     const point=trend.find(p=>p.month===booked)
     if(point)point.value+=Math.round(Number(row.booked)*100)
    }
   }
   for(const point of trend)point.value/=100
-  const today=new Date(+now+19800000).toISOString().slice(0,10)
+  const today=istDay(now)
   const tomorrow=+new Date(today+'T00:00:00+05:30')+86400000
   res.json({tasks,month,sales:{total:rows.length,pipeline:paise/100,byStage,won,trend,
    sources:[...sources].map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count),
@@ -75,7 +74,7 @@ export function salesDashboard(db:PrismaClient){
   const {me}=res.locals
   const {ownerId,month,amount,deals}=z.object({ownerId:z.string().uuid(),month:monthInput,
    amount:z.number().positive().max(999999999999).multipleOf(0.01),deals:z.number().int().min(1).max(1000000)}).strict().parse(req.body)
-  if(month<monthKey(new Date()))return res.status(400).json({error:'Choose the current or a future month.'})
+  if(month<istMonth(new Date()))return res.status(400).json({error:'Choose the current or a future month.'})
   const saved=await db.$transaction(async tx=>{
    const member=await tx.user.findFirst({where:{id:ownerId,role:'Sales',status:'Active',managerId:me.role==='Manager'?me.id:undefined}})
    if(!member)return false

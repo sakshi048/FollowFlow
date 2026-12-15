@@ -28,7 +28,7 @@ import {useMutation,useQuery,useQueryClient} from '@tanstack/react-query'
 import {Bell,LayoutDashboard,Users,PanelLeft,ChevronDown,Inbox} from 'lucide-react'
 import {scope,pages} from '@followflow/shared'
 import {api} from '../lib/api'
-import {ProjectLogo,RoleIcon,FlowMark} from './brand'
+import {ProjectLogo,FlowMark} from './brand'
 import {Users as Directory,date,type Account} from './users'
 
 type Alert={id:string,message:string,created:string,read:boolean,path:string}

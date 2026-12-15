@@ -1,10 +1,9 @@
 import {Router} from 'express'
 import {Prisma,PrismaClient} from '@prisma/client'
 import {z} from 'zod'
-import {workflows} from '@followflow/shared'
+import {workflows,istDay} from '@followflow/shared'
 
 type Member={id:string,rights:string[]}
-const ist=(d:Date)=>new Date(+d+19800000).toISOString().slice(0,10)
 export function projectScope(me:Member):Prisma.WorkWhereInput{
  const owned={ownerId:me.id}
  return {kind:'projects',archived:false,OR:me.rights.includes('Read tasks')
@@ -47,7 +46,7 @@ export function projectDashboard(db:PrismaClient){
  router.get('/',async(_,res)=>{
   const {me}=res.locals
   const now=new Date()
-  const today=ist(now)
+  const today=istDay(now)
   const midnight=new Date(today+'T00:00:00+05:30')
   const monday=+midnight-((new Date(today).getUTCDay()+6)%7)*86400000
   const data=await db.$transaction(async tx=>{
@@ -75,7 +74,7 @@ export function projectDashboard(db:PrismaClient){
      byStatus:workflows.tasks.map(status=>({status,count:tasks.filter(t=>t.status===status).length})),
      items:tasks.map(t=>({id:t.id,title:t.title,status:t.status,due:t.due,project:projectNames.get(t.projectId||''),late:t.status!=='Done'&&t.due<now,week:+t.due>=monday&&+t.due<monday+7*86400000}))
     }:null,
-    schedule:rows.filter(r=>!r.done&&ist(r.due)===today).sort((a,b)=>+a.due-+b.due).map(r=>({id:r.id,title:r.title,due:r.due,path:r.path})),
+    schedule:rows.filter(r=>!r.done&&istDay(r.due)===today).sort((a,b)=>+a.due-+b.due).map(r=>({id:r.id,title:r.title,due:r.due,path:r.path})),
     activity:events.map(e=>({ ...e,title:records.get(e.entityId)!.title,path:records.get(e.entityId)!.path }))
    }
   },{isolationLevel:'RepeatableRead'})

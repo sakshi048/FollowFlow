@@ -7,7 +7,7 @@ import {defaults,roles,rights,stages,transitions} from '@followflow/shared'
 import {api} from '../lib/api'
 import {date,Account} from './users'
 import {RoleIcon} from './brand'
-import {ChevronLeft,ChevronRight,X,CalendarDays} from 'lucide-react'
+import {X} from 'lucide-react'
 
 export function Dialog({title,close,children}:{title:string,close:()=>void,children:React.ReactNode}){
  return <dialog className="drawer" aria-label={title} onCancel={close} ref={el=>{if(el&&!el.open)el.showModal()}}>
@@ -139,7 +139,6 @@ function MoveFields({current,target}:{current:string,target?:string}){
 }
 
 type Schedule={work:{title:string,kind:string,status:string,due:string}[],leads:{id:string,action:string,due:string,lead:{company:string}}[],tickets:{id:string,subject:string,status:string,owner:Account,priority:string,responseDue:string,resolutionDue:string,resolved:string|null,responded:string|null,nextAction:string}[]}
-const key=(s:string)=>new Date(Date.parse(s)+19800000).toISOString().slice(0,10)
 export function Records({page,me}:{page:string,me:Account}){
  const [search,set]=useState(()=>typeof window==='undefined'?'':new URLSearchParams(location.search).get('q')||'')
  const personal=false

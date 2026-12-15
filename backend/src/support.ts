@@ -1,9 +1,8 @@
 import {Router} from 'express'
 import {PrismaClient} from '@prisma/client'
-import {workflows} from '@followflow/shared'
+import {workflows,istDay,istMonth,istMonthBounds} from '@followflow/shared'
 import {z} from 'zod'
 
-const day=(d:Date)=>new Date(+d+19800000).toISOString().slice(0,10)
 const priorities=['Critical','High','Medium','Low']
 
 export function supportDashboard(db:PrismaClient){
@@ -13,12 +12,10 @@ export function supportDashboard(db:PrismaClient){
   if(me.role!=='Support')return res.sendStatus(403)
   need('Read tickets')
   const now=new Date()
-  const month=z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/).default(day(now).slice(0,7)).parse(req.query.month)
-  if(month>day(now).slice(0,7))return res.status(400).json({error:'Select a past or current month.'})
-  const start=new Date(month+'-01T00:00:00+05:30')
-  const end=new Date(month+'-01T00:00:00Z')
-  end.setUTCMonth(end.getUTCMonth()+1)
-  end.setTime(+end-19800000)
+  const currentMonth=istMonth(now)
+  const month=z.string().regex(/^20\d\d-(0[1-9]|1[0-2])$/).default(currentMonth).parse(req.query.month)
+  if(month>currentMonth)return res.status(400).json({error:'Select a past or current month.'})
+  const {start,end}=istMonthBounds(month)
   const days=Array.from({length:Math.min((+end-+start)/86400000,Math.floor((+now-+start)/86400000)+1)},(_,i)=>({day:i+1,created:0,resolved:0}))
   const ownerId=me.id
   const [tickets,history,recent]=await db.$transaction([
@@ -37,7 +34,7 @@ export function supportDashboard(db:PrismaClient){
   const events=new Map(history.map(h=>[h.id+'/'+h.cycle,h]))
   const index=new Map(tickets.map(t=>[t.id,t]))
   for(const t of tickets){
-   if(t.created>=start&&t.created<end&&t.created<=now)days[Number(day(t.created).slice(-2))-1].created++
+   if(t.created>=start&&t.created<end&&t.created<=now)days[Number(istDay(t.created).slice(-2))-1].created++
    const key=t.id+'/'+t.cycle
    if(t.resolved)events.set(key,{id:t.id,cycle:t.cycle,started:events.get(key)?.started??null,resolved:t.resolved,
     met:!!t.responded&&t.responded<=t.responseDue&&t.resolved<=t.resolutionDue})
@@ -48,7 +45,7 @@ export function supportDashboard(db:PrismaClient){
    if(!at||at<start||at>=end||at>now)continue
    resolved++
    if(event.met)met++
-   days[Number(day(at).slice(-2))-1].resolved++
+   days[Number(istDay(at).slice(-2))-1].resolved++
    const opened=event.cycle===1?index.get(event.id)?.created:event.started
    if(opened&&at>=opened){duration+=+at-+opened;timed++}
   }

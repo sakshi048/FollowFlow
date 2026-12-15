@@ -1,4 +1,5 @@
 'use client'
+import {formatRupees as money,compactRupees as short,istMonth as current} from '@followflow/shared'
 import {useState} from 'react'
 import {useQuery,useMutation,useQueryClient} from '@tanstack/react-query'
 import {Area,AreaChart,CartesianGrid,ResponsiveContainer,Tooltip,XAxis,YAxis} from 'recharts'
@@ -7,10 +8,7 @@ import {api} from '../lib/api'
 import {date,type Account} from './users'
 import {Dialog} from './workspace'
 
-const current=()=>new Date(Date.now()+19800000).toISOString().slice(0,7)
 const label=(key:string)=>new Date(key+'-01T00:00:00Z').toLocaleString('en-IN',{month:'short',year:'numeric',timeZone:'Asia/Kolkata'})
-const money=(n:number)=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})
-const short=(n:number)=>n>=100000?'₹'+Number((n/100000).toFixed(2))+'L':money(n)
 const colors=['#075438','#27874e','#79bc46','#b1db47','#dcf678']
 type Plan={amount:number,deals:number}
 type Staff={id:string,name:string,target:Plan|null}

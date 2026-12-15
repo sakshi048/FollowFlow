@@ -68,3 +68,5 @@ export const proposalSteps={
  Draft:['Review','Withdrawn'],Review:['Approved','Returned','Withdrawn'],Returned:['Review','Withdrawn'],
  Approved:['Sent','Withdrawn'],Sent:['Accepted','Declined'],Accepted:[],Declined:[],Withdrawn:[]
 }
+
+export { istDateTime, istDay, istMonth, istMonthBounds, formatRupees, compactRupees } from './india.mjs'

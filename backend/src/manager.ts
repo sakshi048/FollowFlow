@@ -1,9 +1,8 @@
 import {Router} from 'express'
 import {PrismaClient} from '@prisma/client'
-import {stages,workflows} from '@followflow/shared'
+import {stages,workflows,istMonth} from '@followflow/shared'
 import {z} from 'zod'
 
-const istMonth=(date:Date)=>new Date(+date+19800000).toISOString().slice(0,7)
 export function managerDashboard(db:PrismaClient){
  const router=Router()
  router.use((_,res,next)=>{

@@ -1,10 +1,9 @@
-import {PrismaClient,Prisma} from '@prisma/client'
+import {PrismaClient} from '@prisma/client'
 import {Router} from 'express'
 import {execFile} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
-import {defaults} from '@followflow/shared'
+import {defaults,istDateTime} from '@followflow/shared'
 
-const ist=(now:Date)=>new Date(+now+19800000).toISOString()
 function worker(data:unknown){
  return new Promise<Record<string,any>>((resolve,reject)=>{
   const child=execFile(process.env.PYTHON_BIN||'python',['-I',fileURLToPath(new URL('../insights.py',import.meta.url))],
@@ -31,7 +30,7 @@ async function analyze(db:PrismaClient,rights:string[],ids?:string[]){
 }
 let active=false
 export async function dailyReport(db:PrismaClient,now=new Date()){
- const date=ist(now)
+ const date=istDateTime(now)
  if(active||date.slice(11,13)<'08')return
  active=true
  try{

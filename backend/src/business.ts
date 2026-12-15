@@ -1,7 +1,7 @@
 import {crmScope} from './crm.js'
 import {projectList,projectScope,memberUpdate} from './project.js'
 import {Router} from 'express'
-import {PrismaClient,Prisma,Role} from '@prisma/client'
+import {PrismaClient,Prisma} from '@prisma/client'
 import {z} from 'zod'
 import {workflows,workKinds,defaults} from '@followflow/shared'
 import nodemailer from 'nodemailer'
@@ -18,7 +18,6 @@ const steps:Record<string,string[]>={
  Open:['Assigned'],Assigned:['In Progress'],'In Progress':['Waiting for Response','Resolved'],
  'Waiting for Response':['In Progress','Resolved'],Resolved:['Closed','Open'],Closed:['Open']
 }
-type Tx=Prisma.TransactionClient
 const snap=(value:unknown)=>JSON.parse(JSON.stringify(value))
 function access(me:any,kind:string){
  if(!me.rights.includes('Read '+kind))stop('Access denied',403)

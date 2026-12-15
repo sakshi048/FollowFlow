@@ -1,4 +1,5 @@
 'use client'
+import {formatRupees as money} from '@followflow/shared'
 import {useQuery} from '@tanstack/react-query'
 import {ChartNoAxesCombined,Users,Flag,CopyCheck,History,RefreshCw} from 'lucide-react'
 import {api} from '../lib/api'
@@ -9,7 +10,6 @@ type Summary={booked:number,overdue:number,lost:number,missing:number,forecast:n
 type Data=Summary&{generated:string,history:{day:string,summary:Summary}[],series:{month:string,amount:number}[],
  matches:{field:string,records:{id:string,name:string}[]}[],scores:{company:string,score:number,value:number,flag:string}[],
  performance:{name:string,leads:number,won:number,booked:number,overdue:number,completed:number,tasks:number,resolved:number,tickets:number}[]}
-const money=(n:number)=>'₹'+n.toLocaleString('en-IN',{maximumFractionDigits:2})
 export default function Insights({me}:{me:Account}){
  const {data:d,error,refetch,isFetching}=useQuery({queryKey:['insights',me.id,me.rights],queryFn:()=>api<Data>('insights'),staleTime:60000})
  if(error||!d)return <p role="status">{error?.message||'Preparing analytics…'}{error&&<button onClick={()=>refetch()}>Retry</button>}</p>
