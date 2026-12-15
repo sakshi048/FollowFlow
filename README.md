@@ -299,6 +299,26 @@ Running the script again resets demo roles, passwords and sessions. Keep demo mo
 
 </details>
 
+### Local analytics demo
+
+The [showcase seed](backend/seed-dashboard.mjs) uses a separate PostgreSQL schema named `followflow_showcase`. It keeps the default workspace and the screenshot dataset separate. Set `LOCAL_DEMO=true` and a private `DEMO_PASSWORD` of at least 14 characters in the local backend environment. Use a local database named `FollowFlow` and a database role that can create schemas. Stop the regular dev servers first.
+
+From the repository root, start the showcase API in one terminal.
+
+```powershell
+cd backend
+node seed-dashboard.mjs --include-sample-records
+node --import tsx seed-dashboard.mjs --start
+```
+
+In a second terminal, run `npm run dev -w frontend` from the repository root. Sign in with the local demo password and one of the five accounts under `@followflow.test` using the prefix `admin`, `manager`, `sales`, `support` or `project`.
+
+- **Sales** has three open deals worth ₹4,20,000 and one current-month win worth ₹2,40,000.
+- **Admin** can inspect six completed booking months and a ₹1,70,000 forecast based on the last three months.
+- **Manager** can review a migration sample submitted by **Project Member**. **Support** has three unresolved tickets and four completed cases.
+
+Dates are relative to the first seed run in IST. Running the seed again preserves the existing showcase, including edits and dates. Email delivery and scheduled daily reports are disabled in this mode. Stop both terminals and use `npm run dev` to return to the default workspace.
+
 ## Testing
 
 The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests. It checks TypeScript, Node and Python tests, frontend rendering, the production build and smoke tests, then runs the API verifier in test and production modes. The SQL design checks use a separate database.
