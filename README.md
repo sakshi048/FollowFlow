@@ -13,7 +13,7 @@
 
 FollowFlow 360 is a full-stack CRM that helps teams track **who owns each opportunity, what happens next and when it is due**. Five role-based dashboards connect sales follow-ups, customer support, project delivery and reporting.
 
-[Overview](#problem-statement) · [Workflows](#business-workflows) · [Architecture](#system-architecture) · [Analytics](#analytics) · [API](#api-reference) · [Quick start](#quick-start) · [Deployment](#deployment)
+[Overview](#problem-statement) · [Screenshots](#screenshots) · [Workflows](#business-workflows) · [Architecture](#system-architecture) · [Analytics](#analytics) · [API](#api-reference) · [Quick start](#quick-start) · [Deployment](#deployment)
 
 ## Problem statement
 
@@ -24,6 +24,41 @@ When leads, reminders and proposals live in separate spreadsheets and inboxes, a
 Each lead starts with an owner and a dated action. The workspace flags overdue work, routes approvals and records the outcome so the team can trace a booking back to the original lead.
 
 <p align="center"><a href="docs/images/solution.png"><img src="docs/images/solution.png" width="480" alt="Six steps from lead capture and assignment through follow-up, proposal review, closure and reporting"></a></p>
+
+## Screenshots
+
+Five roles share the same fictional records. Select any screenshot to open it at full size.
+
+**Admin · Monitor bookings, overdue follow-ups and support deadlines**
+
+[![Admin dashboard showing seven active leads and ₹1.8 lakh at risk from one overdue follow-up](docs/screenshots/admin-dashboard.png)](docs/screenshots/admin-dashboard.png)
+
+| Manager · Review team workload and approve tasks | Sales Executive · Track deals and targets |
+| --- | --- |
+| [![Manager dashboard showing six team tasks and a migration sample awaiting approval](docs/screenshots/manager-dashboard.png)](docs/screenshots/manager-dashboard.png) | [![Sales dashboard showing two wins and 58% of the monthly booking target reached](docs/screenshots/sales-dashboard.png)](docs/screenshots/sales-dashboard.png) |
+| **Support Executive · Prioritize tickets by deadline** | **Project Member · Track delivery and submit work for review** |
+| [![Support dashboard with three open tickets and two resolved within SLA](docs/screenshots/support-dashboard.png)](docs/screenshots/support-dashboard.png) | [![Project dashboard showing two of five tasks complete across Mumbai and Singapore projects](docs/screenshots/project-dashboard.png)](docs/screenshots/project-dashboard.png) |
+
+### Sales pipeline
+
+Of ten leads, seven remain open with a combined value of ₹7,90,000. The team won two deals worth ₹2,90,000 and lost one worth ₹70,000.
+
+[![Sales pipeline showing ten fictional leads across seven stages, including two wins and one loss](docs/screenshots/sales-pipeline.jpeg)](docs/screenshots/sales-pipeline.jpeg)
+
+<details>
+<summary>Explore proposals, project delivery, support and permissions</summary>
+
+| Sales · Review quotes before sending | Projects · Track work awaiting approval |
+| --- | --- |
+| [![Five proposals with one in review, two sent and two accepted](docs/screenshots/proposals.jpeg)](docs/screenshots/proposals.jpeg) | [![Five assigned tasks across Mumbai and Singapore projects](docs/screenshots/tasks.jpeg)](docs/screenshots/tasks.jpeg) |
+| **Support · Prioritize the ticket queue** | **SLA · Check the next deadline** |
+| [![Tickets showing priority, status and the next action](docs/screenshots/tickets.jpeg)](docs/screenshots/tickets.jpeg) | [![Three unresolved tickets in deadline order and two resolved within SLA](docs/screenshots/sla.jpeg)](docs/screenshots/sla.jpeg) |
+
+**Administration · Configure manager permissions**
+
+[![Manager permissions for sales, support, operations and reporting](docs/screenshots/permissions.jpeg)](docs/screenshots/permissions.jpeg)
+
+</details>
 
 ## Application tour
 

@@ -21,7 +21,7 @@ export default function Imports({me,quality}:{me:Account,quality:boolean}){
  const d=run.data
  return <>{!quality&&<section><h2>Import leads</h2>
  <a download="leads.csv" href="data:text/csv;charset=utf-8,company,name,email,value,action,due%0A">Download CSV template</a>
- <p>UTF-8 · 500 rows maximum · Deadline format YYYY-MM-DD HH:mm in IST. Only valid rows will be saved.</p>
+ <p>UTF-8 · 500 rows maximum · Use a future deadline in IST (YYYY-MM-DD HH:mm or DD-MM-YYYY HH:mm). Only valid rows will be saved.</p>
  <div className="toolbar">
  <input aria-label="CSV file" type="file" disabled={run.isPending} accept=".csv" onChange={async e=>{
   run.reset();set('');warn('')

@@ -1,0 +1,7 @@
+company,name,email,value,action,due
+Sample One,Sam Lee,sam.preview@example.com,45000,Review needs,2026-12-20 10:30
+Sample Two,Sam Lee,SAM.PREVIEW@example.com,45000,Call again,2026-12-20 11:30
+Sample Three,Anya Roy,broken-email,25000,Discuss terms,2026-12-20 12:00
+Sample Four,Ari Das,ari.preview@example.com,-100,Send estimate,2026-12-20 13:30
+Sample Five,Lee Sen,lee.preview@example.com,25000,Call buyer,2025-01-01 09:00
+Sample Six,Mia Ray,mia.preview@example.com,25000,,2026-12-20 15:30

@@ -17,7 +17,11 @@ def normalize(raw):
         raise ValueError('Use the template with 1–500 rows.')
     table = table[columns].apply(lambda col: col.str.strip())
     table['email'] = table.email.str.lower()
-    dates = pd.to_datetime(table.due, format='%Y-%m-%d %H:%M', errors='coerce')
+    # Accept day-first exports without guessing the order of day and month.
+    deadlines = table.due.str.replace(
+        r'^(\d{2})-(\d{2})-(\d{4}) ', r'\3-\2-\1 ', regex=True
+    )
+    dates = pd.to_datetime(deadlines, format='%Y-%m-%d %H:%M', errors='coerce')
     table['due'] = dates.dt.tz_localize('Asia/Kolkata').dt.tz_convert('UTC').dt.strftime('%Y-%m-%dT%H:%M:%SZ').fillna('')
     return table.to_dict(orient='records')
 

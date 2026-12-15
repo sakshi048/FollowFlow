@@ -7,7 +7,7 @@ import {z} from 'zod'
 const text=z.string().min(1).max(150)
 const row=z.object({company:text,name:text,email:z.string().email().max(254),action:text,
  value:z.string().regex(/^\d{1,12}(\.\d{1,2})?$/).transform(Number),
- due:z.string().datetime().transform(v=>new Date(v)).refine(v=>+v>Date.now())})
+ due:z.string().datetime().transform(v=>new Date(v)).refine(v=>+v>Date.now(),'Deadline must be in the future (IST)')})
 function normalize(csv:string){
  return new Promise<unknown[]>((resolve,reject)=>{
   const child=execFile(process.env.PYTHON_BIN||'python',['-I',fileURLToPath(new URL('../etl.py',import.meta.url))],{timeout:30000,windowsHide:true,env:{PATH:process.env.PATH,SystemRoot:process.env.SystemRoot,TEMP:process.env.TEMP}},(e,out)=>{
@@ -33,7 +33,10 @@ export function analytics(db:PrismaClient){
    for(const l of [...existing,...customers])if(l.email)seen.add(l.email.toLowerCase())
    rows.forEach((r,i)=>{
     const parsed=row.safeParse(r)
-    if(!parsed.success)errors.push({row:i+2,reason:'Invalid or missing '+parsed.error.issues.map(x=>x.path[0]).join(', ')})
+    if(!parsed.success)errors.push({row:i+2,reason:parsed.error.issues.map(issue=>{
+     if(issue.path[0]!=='due')return 'Invalid or missing '+String(issue.path[0])
+     return issue.code==='custom'?issue.message:'Use YYYY-MM-DD HH:mm or DD-MM-YYYY HH:mm (IST)'
+    }).join('; ')})
     else if(seen.has(parsed.data.email))errors.push({row:i+2,reason:'Duplicate email'})
     else {seen.add(parsed.data.email);valid.push(parsed.data)}
    })
