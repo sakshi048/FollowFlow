@@ -54,6 +54,6 @@ export default function Auth({page}:{page:string}){
  {error&&<p role="alert">{error}</p>}
  <button className="primary" disabled={busy||(reset&&token.length!==64)}>{busy?'Please wait…':actions[page]} <ArrowRight/></button>
  </form>}
- <footer>{login?<small>Access by invitation only</small>:<Link href="/login">Back to sign in</Link>} {reset&&!invite&&<Link href="/forgot-password">Request another link</Link>}</footer>
+ <footer>{login?<><small>Access by invitation only</small><Link href="/demo">Explore the interactive demo →</Link></>:<Link href="/login">Back to sign in</Link>} {reset&&!invite&&<Link href="/forgot-password">Request another link</Link>}</footer>
  </div></div></main>
 }

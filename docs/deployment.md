@@ -1,6 +1,28 @@
 # FollowFlow 360 | Deployment and handover
 
-## Recommended setup
+## Render Free portfolio setup
+
+Deploy the root Dockerfile as one free web service with an external PostgreSQL database. Use the environment table below with your public HTTPS origin and the database provider's connection URL. Free Render Postgres expires after 30 days. Free web services lack pre-deploy commands and shell access. Apply migrations from a trusted workstation with the deployment database URL set for that process before starting the service. Use the same deployment environment for the first admin command below. Keep LOCAL_DEMO=false. Test memory usage under load on the free instance.
+
+### Optional external monitoring
+
+1. Verify GET /api/v1/ping returns HTTP 200 and {"status":"ok"}. Use /api/v1/health separately for database readiness.
+2. For a public GitHub repository, set Settings > Secrets and variables > Actions > Variables > RENDER_ORIGIN to the service origin, e.g. https://your-service.onrender.com without a trailing slash. The workflow skips private repositories to protect included minutes.
+3. Once the workflow is on the default branch, run Render health check manually in Actions. Scheduled checks run every ten minutes and can be delayed. Public repo schedules can be disabled after 60 days of inactivity. Disable the workflow in Actions to stop it.
+4. For a private repo, use a single external GET monitor at [cron-job.org](https://cron-job.org/) every ten minutes instead.
+
+A continuously running service uses up to 744 of the 750 free monthly workspace hours. Other services share that allowance. Monitoring cannot guarantee uptime or prevent crashes. See [Render Free](https://render.com/docs/free) and [GitHub schedules](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule).
+
+## Public demo verification
+
+Open /demo in a signed-out browser. The page uses in-memory fixtures and needs no migration. Keep LOCAL_DEMO=false on Render. The database seed script is for local development only.
+
+- Mark Juniper Bay Foods won in Sales. Verify open pipeline falls to INR 610,000 and bookings rise to INR 470,000 in Admin.
+- Submit Validate duplicate contacts in Project Member and approve it in Manager. Cedarline should show 67% complete.
+- Resolve Singapore portal access in Support. Admin should show two open tickets.
+- Reset the demo and check that all three changes disappear. Confirm /login still offers the invitation-only workspace.
+
+## Paid Render alternative
 
 Use one paid Render Docker web service and one Render PostgreSQL database in the same region. This is a proposed setup. No cloud account or service has been created. Budget for both services. Keep automatic deploys off until the first release is accepted.
 

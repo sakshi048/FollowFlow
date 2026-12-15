@@ -17,10 +17,14 @@ try{
   if(await get('login').then(r=>r.ok).catch(()=>false))break
   await new Promise(resolve=>setTimeout(resolve,300))
  }
- for(const path of ['login','accept-invite',...livePages]){
+ for(const path of ['login','demo','accept-invite',...livePages]){
   const page=await get(path)
   assert.equal(page.status,200,path)
   const html=await page.text()
+  if(path==='login')assert.ok(html.includes('href="/demo"'))
+  if(path==='demo'){
+    for(const text of ['Juniper Bay Foods','₹7,90,000','Admin','Sales Executive','Project Member','Support Executive','Manager','Reset demo'])assert.ok(html.includes(text),text)
+  }
   assert.ok(html.includes('FollowFlow')&&!html.includes('__next_error__'),path)
  }
  assert.equal((await get('signup')).status,404)

@@ -4,6 +4,16 @@ A full-stack CRM for sales, delivery and support teams. Follow a deal from its f
 
 **Next.js 16 · React 19 · TypeScript · Express 5 · PostgreSQL · Prisma · Python**
 
+[**Try the interactive demo**](https://followflow360.onrender.com/demo) · [Workspace sign-in](https://followflow360.onrender.com/login)
+
+## Try a workflow
+
+The demo opens with fictional records and five role views. No account is required. Changes stay in the browser until you refresh or select **Reset demo**. The signed-in workspace uses PostgreSQL and requires an invitation.
+
+1. In **Sales Executive**, mark Juniper Bay Foods won. Switch to **Admin** to see ₹1,80,000 move from the pipeline to bookings.
+2. In **Project Member**, submit *Validate duplicate contacts*. In **Manager**, approve it and check Cedarline’s progress.
+3. In **Support Executive**, resolve *Singapore portal access*. Return to **Admin** to see the open ticket count drop from three to two.
+
 [Dashboards](#screenshots) · [Engineering decisions](#engineering-decisions) · [Run locally](#quick-start) · [Architecture](docs/architecture.md) · [API](docs/api.md) · [CI workflow](.github/workflows/ci.yml)
 
 ## Screenshots
