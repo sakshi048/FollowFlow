@@ -6,11 +6,13 @@ A full-stack CRM for sales, delivery and support teams. Follow a deal from its f
 
 [**Try the interactive demo**](https://followflow360.onrender.com/demo) · [Workspace sign-in](https://followflow360.onrender.com/login)
 
+[![Launch the guided demo from the Admin dashboard showing seven open deals and the overdue Juniper Bay Foods review](docs/screenshots/demo-dashboard.png)](https://followflow360.onrender.com/demo)
+
 ## Try a workflow
 
 The demo opens with fictional records and five role views. No account is required. Changes stay in the browser until you refresh or select **Reset demo**. The signed-in workspace uses PostgreSQL and requires an invitation.
 
-Follow **Guided tour** using the **Next role** button or jump straight to any role.
+Select **Next role** in the guided tour to follow the steps below. You can also switch roles directly from the sidebar.
 
 1. **Admin** — Find the overdue Juniper Bay Foods deal worth ₹1,80,000.
 2. **Sales Executive** — Mark it won and watch the booking target move from 58% to 94%.
@@ -21,6 +23,9 @@ Follow **Guided tour** using the **Next role** button or jump straight to any ro
 [Dashboards](#screenshots) · [Engineering decisions](#engineering-decisions) · [Run locally](#quick-start) · [Architecture](docs/architecture.md) · [API](docs/api.md) · [CI workflow](.github/workflows/ci.yml)
 
 ## Screenshots
+
+<details>
+<summary>View the five signed-in dashboards and sales pipeline</summary>
 
 **Admin · Which deals need attention today?**
 
@@ -44,6 +49,8 @@ Select a screenshot to view it at full size.
 ### Sales pipeline
 
 [![Sales pipeline showing ten fictional leads across seven stages, including two wins and one loss](docs/screenshots/sales-pipeline.jpeg)](docs/screenshots/sales-pipeline.jpeg)
+
+</details>
 
 <details>
 <summary>Explore proposals, project delivery, support and permissions</summary>
@@ -107,7 +114,7 @@ The [CI workflow](.github/workflows/ci.yml) also runs Python tests, renders role
 
 ## Deployment
 
-The [Dockerfile](Dockerfile) packages the frontend, API and Python workers. The [deployment guide](docs/deployment.md) covers a proposed Render deployment with managed PostgreSQL, migrations and staging checks.
+One [Docker image](Dockerfile) runs Next.js, Express and Python analytics on Render. Supabase hosts PostgreSQL in Singapore. The [deployment guide](docs/deployment.md) covers migrations, first sign-in, health checks and rollback.
 
 <details>
 <summary>Product documentation</summary>
