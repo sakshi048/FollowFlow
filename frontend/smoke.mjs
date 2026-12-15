@@ -23,7 +23,7 @@ try{
   const html=await page.text()
   if(path==='login')assert.ok(html.includes('href="/demo"'))
   if(path==='demo'){
-    for(const text of ['Juniper Bay Foods','₹7,90,000','Admin','Sales Executive','Project Member','Support Executive','Manager','Reset demo'])assert.ok(html.includes(text),text)
+    for(const text of ['Juniper Bay Foods','₹7,90,000','Admin','Sales Executive','Project Member','Support Executive','Manager','Reset demo','Open sales pipeline','Deal outcomes','Search records','Recent activity'])assert.ok(html.includes(text),text)
   }
   assert.ok(html.includes('FollowFlow')&&!html.includes('__next_error__'),path)
  }

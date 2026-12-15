@@ -32,6 +32,27 @@ export function snapshot(state: Workspace) {
     risk:state.won ? 0 : leads[0].value,
     done:state.tasks.filter(s=>s==='Done').length,
     review:state.tasks.filter(s=>s==='Review').length,
-    unresolved:state.tickets.filter(s=>s!=='Resolved' && s!=='Closed').length
+    unresolved:state.tickets.filter(isOpen).length
+  }
+}
+
+export const priorities = ['Medium','High','Low','High','Medium']
+export const isOpen = (status:string) => !['Resolved','Closed'].includes(status)
+
+export function breakdown(state: Workspace, summary = snapshot(state)) {
+  const counts = (labels:string[], values:string[]) =>
+    labels.map(label => ({label, value:values.filter(v=>v===label).length}))
+  return {
+    pipeline:['New','Contacted','Qualified','Proposal sent','Negotiation'].map(label=>({
+      label, value:summary.open.filter(d=>d.stage===label).reduce((sum,d)=>sum+d.value,0)
+    })),
+    outcomes:counts(['Open','Won','Lost'],summary.deals.map(d=>['Won','Lost'].includes(d.stage)?d.stage:'Open')),
+    taskStatus:counts(['To do','In progress','Review','Done'],state.tasks),
+    ticketStatus:counts(['Open','Assigned','In progress','Resolved','Closed'],state.tickets),
+    priority:counts(['High','Medium','Low'],priorities.filter((_,i)=>isOpen(state.tickets[i]))),
+    projects:[
+      {label:'Cedarline · Mumbai CRM rollout',values:state.tasks.slice(0,3)},
+      {label:'Birchtrail · Singapore portal',values:state.tasks.slice(3)}
+    ].map(({label,values})=>({label, value:values.filter(v=>v==='Done').length, goal:values.length}))
   }
 }

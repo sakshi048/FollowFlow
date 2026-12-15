@@ -2,105 +2,144 @@
 
 import Link from 'next/link'
 import {useState} from 'react'
-import {ArrowRight, RotateCcw, ShieldCheck, BriefcaseBusiness, ClipboardList, UsersRound, Headset} from 'lucide-react'
+import {ArrowRight, RotateCcw, ShieldCheck, BriefcaseBusiness, ClipboardList, UsersRound, Headset,
+  Layers, BadgeCheck, AlertTriangle, Ticket, Target, FolderKanban, Clock, Search, History,
+  ArrowUpRight, ListChecks, type LucideIcon} from 'lucide-react'
 import {ProjectLogo} from '../../components/brand'
-import {initial, roles, snapshot, tasks, tickets, type Role} from './workspace'
+import {initial, roles, snapshot, tasks, tickets, priorities, isOpen, type Role} from './workspace'
+import {Charts,money} from './charts'
 import styles from './demo.module.css'
 
 const icons = [ShieldCheck, BriefcaseBusiness, ClipboardList, UsersRound, Headset]
-const money = (value:number) => '₹'+value.toLocaleString('en-IN')
-const hints: Record<Role,string> = {
-  Admin:'One overdue pricing review puts the Juniper Bay Foods deal at risk. Open Sales to see how closing it changes bookings.',
-  'Sales Executive':'The buyer at Juniper Bay Foods has accepted the proposal. Mark the deal won and check the Admin totals.',
-  'Project Member':'Submit a task for review, then switch to Manager to approve it or request changes.',
-  Manager:'Review submitted work. Return a task to the project member or approve it to update delivery progress.',
-  'Support Executive':'Resolve an open ticket, then check the open ticket count in Admin.'
+type Metric = [string,number|string,LucideIcon,boolean?]
+type Entry = {role:Role,text:string}
+const suggestions: Record<Role,string> = {
+  Admin:'Switch to Sales to close the overdue Juniper Bay Foods deal and follow its impact on bookings.',
+  'Sales Executive':'Juniper Bay Foods accepted the proposal. Mark the deal won, then check the Admin totals.',
+  'Project Member':'Submit a task for review. Switch to Manager to see it in the review queue.',
+  Manager:'Approve a submitted task or return it to the project member for changes.',
+  'Support Executive':'Resolve an open ticket, then check the ticket count in Admin.'
 }
 
 export default function Demo(){
   const [role,setRole] = useState<Role>('Admin')
   const [data,setData] = useState(initial)
-  const [notice,setNotice] = useState('')
+  const [activity,setActivity] = useState<Entry[]>([])
+  const [query,setQuery] = useState('')
+  const [filter,setFilter] = useState('')
   const s = snapshot(data)
   const project = role==='Project Member' || role==='Manager'
   const support = role==='Support Executive'
-  const metrics = project
-    ? [['Projects',2],['Tasks',tasks.length],['In review',s.review],['Completed',s.done]]
+  const metrics:Metric[] = project
+    ? [['Projects',2,FolderKanban],['Assigned tasks',tasks.length,ClipboardList],['In review',s.review,Clock],['Completed',s.done,BadgeCheck]]
     : support
-      ? [['Assigned tickets',tickets.length],['Open tickets',s.unresolved],['Resolved or closed',tickets.length-s.unresolved]]
-      : [['Open pipeline',money(s.pipeline)],['Booked value',money(s.booked)],['At risk',money(s.risk)],role==='Admin'?['Open tickets',s.unresolved]:['Deals won',s.wins.length]]
+      ? [['All assigned',tickets.length,Layers],['Open tickets',s.unresolved,Ticket],['In progress',data.tickets.filter(v=>v==='In progress').length,Clock],['Resolved or closed',tickets.length-s.unresolved,BadgeCheck]]
+      : [['Open pipeline',money(s.pipeline),Layers],['Booked value',money(s.booked),BadgeCheck],['At risk',money(s.risk),AlertTriangle,s.risk>0],role==='Admin'?['Open tickets',s.unresolved,Ticket]:['Deals won',s.wins.length,Target]]
 
+  function log(text:string){
+    setActivity(previous=>[{role,text},...previous].slice(0,5))
+  }
   function update(group:'tickets'|'tasks',index:number,status:string){
     setData(current=>({...current,[group]:current[group].map((v,i)=>i===index?status:v)}))
-    setNotice((group==='tasks'?tasks:tickets)[index]+' · '+status)
+    log((group==='tasks'?tasks:tickets)[index]+' · '+status)
   }
   function switchRole(next:Role){
     setRole(next)
-    setNotice('')
+    setQuery('')
+    setFilter('')
   }
   const nextRole:Role = role==='Admin'?'Sales Executive':role==='Project Member'?'Manager':role==='Manager'?'Project Member':'Admin'
+  const title = project?(role==='Manager'?'Team tasks':'My tasks'):support?'Ticket queue':'Sales pipeline'
+  const records = project || support ? (support?tickets:tasks).map((name,i)=>({
+    name,i,status:support?data.tickets[i]:data.tasks[i],
+    detail:support?priorities[i]+' priority':i<3?'Cedarline · Mumbai CRM rollout':'Birchtrail · Singapore portal'
+  })) : s.deals.map(({company,stage,value},i)=>({name:company,status:stage,i,detail:money(value)}))
+  const visible = records.filter(({name,status,detail})=>
+    (!filter || filter===status) && [name,status,detail].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
+  const hint = !project && !support && data.won ? 'Juniper Bay Foods is now booked. The open pipeline fell by ₹1,80,000 and bookings rose by the same amount.'
+    : support && !s.unresolved ? 'All tickets are resolved or closed. Check the Admin totals.'
+    : project && s.done===tasks.length ? 'All tasks are complete. Both projects are ready for handover.'
+    : role==='Manager' && !s.review ? 'The review queue is clear. Switch to Project Member to submit another task.'
+    : suggestions[role]
+
   return <div className={styles.demo}>
-    <div className={styles.top}><ProjectLogo/><Link href="/login">Sign in <ArrowRight size={16}/></Link></div>
-    <main className={styles.content}>
-      <div className={styles.intro}>
-        <div><strong>INTERACTIVE DEMO</strong><h1>Explore the workspace</h1>
-          <p>Fictional records · Switch roles to follow the same work. Refresh to start over.</p></div>
-        <button onClick={()=>{setData(initial);setRole('Admin');setNotice('Demo reset')}}><RotateCcw size={16}/> Reset demo</button>
-      </div>
+    <div className={styles.rail}>
+      <ProjectLogo/>
       <div className={styles.roles} role="group" aria-label="Choose a demo role">
+        <small>View dashboard as</small>
         {roles.map((name,i)=>{
           const Icon=icons[i]
-          return <button key={name} aria-pressed={role===name} onClick={()=>switchRole(name)}><Icon size={17}/>{name}</button>
+          return <button key={name} aria-pressed={role===name} onClick={()=>switchRole(name)}><Icon/>{name}</button>
         })}
       </div>
-      <div className={styles.metrics}>
-        {metrics.map(([label,value])=><div key={label}>{label}<b>{value}</b></div>)}
+      <select aria-label="Demo role" value={role} onChange={event=>switchRole(event.target.value as Role)}>
+        {roles.map(name=><option key={name}>{name}</option>)}
+      </select>
+      <div className={styles.foot}>Fictional records<br/>Refresh to start over.</div>
+    </div>
+    <div className={styles.workspace}>
+      <div className={styles.top}>
+        <span>Interactive demo</span>
+        <button onClick={()=>{setData(initial);switchRole('Admin');setActivity([])}}><RotateCcw/> Reset demo</button>
+        <Link href="/login">Sign in <ArrowUpRight/></Link>
       </div>
-      <div className={styles.grid}>
-        <section className={styles.panel}>
-          <h2>{project?'Project tasks':support?'Ticket queue':'Sales pipeline'}</h2>
-          {project || support ? (support?tickets:tasks).map((name,i)=>{
-            const status = support?data.tickets[i]:data.tasks[i]
-            const detail = support?['Medium','High','Low','High','Medium'][i]+' priority':i<3?'Cedarline · Mumbai CRM rollout':'Birchtrail · Singapore portal'
-            const change = (value:string)=>update(support?'tickets':'tasks',i,value)
-            return <div className={styles.row} key={name}>
-              <div><b>{name}</b><small>{detail}</small></div><span>{status}</span>
-              {support && !['Resolved','Closed'].includes(status) && <button onClick={()=>change('Resolved')}>Resolve</button>}
-              {role==='Project Member' && status==='To do' && <button onClick={()=>change('In progress')}>Start</button>}
-              {role==='Project Member' && status==='In progress' && <button onClick={()=>change('Review')}>Submit for review</button>}
-              {role==='Manager' && status==='Review' && <>
-                <button onClick={()=>change('In progress')}>Return</button>
-                <button onClick={()=>change('Done')}>Approve</button>
-              </>}
-            </div>
-          }) : s.deals.map((deal,i)=><div key={deal.company} className={styles.row}>
-            <div><b>{deal.company}</b><small>{deal.stage}</small></div>
-            <b>{money(deal.value)}</b>
-            {i===0 && !data.won && (role==='Admin'?<em>Overdue</em>:<button onClick={()=>{setData({...data,won:true});setNotice('Juniper Bay Foods won · ₹1,80,000 booked')}}>Mark won</button>)}
+      <main className={styles.content}>
+        <div><h1>Welcome, {role}</h1><p>Switch roles to follow the same fictional records across teams.</p></div>
+        <div className={styles.metrics}>
+          {metrics.map(([label,value,Icon,warning])=><div key={label} data-warning={warning}>
+            <Icon/>{label}<b>{value}</b>
           </div>)}
-        </section>
-        <div className={styles.side}>
-          <div className={styles.guide}>
-            <h2>{role}</h2>
-            <p>{data.won && !project && !support?'Juniper Bay Foods moved from open pipeline to bookings. Both wins and booked value now include this deal.':hints[role]}</p>
-            <button onClick={()=>switchRole(nextRole)}>View as {nextRole} <ArrowRight size={16}/></button>
-          </div>
-          <section className={styles.panel}>
-            <h2>{project?'Delivery progress':support?'Ticket resolution':'Booking target'}</h2>
-            {(project ? [['Cedarline',data.tasks.slice(0,3).filter(t=>t==='Done').length,3],['Birchtrail',data.tasks.slice(3).filter(t=>t==='Done').length,2]]
-              : support ? [['Resolved or closed',tickets.length-s.unresolved,tickets.length]]
-              : [['Booked',s.booked,500000],['Deals won',s.wins.length,4]]).map(([label,count,total])=>{
-                const percent=Math.round(Number(count)*100/Number(total))
-                return <div key={label} className={styles.bar}>
-                  <b>{label} · {percent}%</b>
-                  <progress aria-label={String(label)} max={Number(total)} value={Number(count)}/>
-                  {label==='Booked'?money(Number(count))+' of '+money(Number(total)):count+' of '+total}
-                </div>
-              })}
-          </section>
-          <p role="status">{notice}</p>
         </div>
-      </div>
-    </main>
+        <Charts role={role} data={data} summary={s}/>
+        <div className={styles.grid}>
+          <section className={styles.panel}>
+            <div className={styles.tools}>
+              <h2><ListChecks/>{title} ({visible.length})</h2>
+              <div><Search/><input type="search" value={query} placeholder="Search records" aria-label="Search records" onChange={event=>setQuery(event.target.value)}/></div>
+              <select aria-label="Filter by status" value={filter} onChange={event=>setFilter(event.target.value)}>
+                <option value="">All statuses</option>
+                {[...new Set([...records.map(r=>r.status),filter])].filter(Boolean).map(status=><option key={status}>{status}</option>)}
+              </select>
+            </div>
+            {!visible.length && <div className={styles.row}>No matching records <button onClick={()=>{setQuery('');setFilter('')}}>Clear filters</button></div>}
+            {visible.map(({name,i,status,detail})=>{
+              const change = (value:string)=>update(support?'tickets':'tasks',i,value)
+              return <div className={styles.row} key={name}>
+                <div><b>{name}</b>{(project||support)&&<small>{detail}</small>}</div>
+                {!project&&!support&&<b>{detail}</b>}
+                <span data-status={status}>{status}</span>
+                {!project&&!support&&i===0&&!data.won&&(role==='Admin'?<em>Overdue</em>:<button onClick={()=>{
+                  setData({...data,won:true})
+                  log('Juniper Bay Foods won · ₹1,80,000 booked')
+                }}>Mark won</button>)}
+                {support && isOpen(status) && <button onClick={()=>change('Resolved')}>Resolve</button>}
+                {role==='Project Member' && status==='To do' && <button onClick={()=>change('In progress')}>Start</button>}
+                {role==='Project Member' && status==='In progress' && <button onClick={()=>change('Review')}>Submit for review</button>}
+                {role==='Manager' && status==='Review' && <>
+                  <button onClick={()=>change('In progress')}>Return</button>
+                  <button onClick={()=>change('Done')}>Approve</button>
+                </>}
+              </div>
+            })}
+          </section>
+          <div className={styles.side}>
+            <div className={styles.guide}>
+              <h2>Try this workflow</h2>
+              <p>{hint}</p>
+              <button onClick={()=>switchRole(nextRole)}>View as {nextRole} <ArrowRight/></button>
+            </div>
+            <section className={styles.panel}>
+              <h2><History/>Recent activity</h2>
+              <div role="log" aria-label="Demo activity">
+                {activity.length===0 && <p>Your demo actions will appear here.</p>}
+                {activity.map((entry,index)=><div className={styles.entry} key={activity.length-index}>
+                  <b>{entry.text}</b><small>{entry.role}</small>
+                </div>)}
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
   </div>
 }
