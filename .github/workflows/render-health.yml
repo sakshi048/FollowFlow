@@ -1,0 +1,21 @@
+name: Render health check
+on:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    if: github.event.repository.private == false && vars.RENDER_ORIGIN != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      ORIGIN: ${{ vars.RENDER_ORIGIN }}
+    steps:
+      - name: Check FollowFlow API
+        shell: bash
+        run: |
+          [[ "$ORIGIN" =~ ^https://[a-z0-9-]+\.onrender\.com$ ]] || { echo "Set RENDER_ORIGIN to the Render HTTPS origin without a trailing slash"; exit 1; }
+          curl --fail --silent --show-error --max-time 75 --retry 1 --retry-delay 5 "$ORIGIN/api/v1/ping" | jq -e '.status == "ok"'

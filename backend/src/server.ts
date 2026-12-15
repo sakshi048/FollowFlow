@@ -40,6 +40,7 @@ api.use(express.json({limit:'1mb'}),cookieParser(),(req,res,next)=>{
  if(req.method!=='GET' && req.headers.origin!==origin) return res.sendStatus(403)
  next()
 })
+api.get('/ping',(_,res)=>{res.json({status:'ok'})})
 api.get('/health',async(_,res)=>{await db.$queryRaw`SELECT 1`;res.json({database:'connected'})})
 api.use('/auth',rateLimit({skip:req=>req.method==='GET',windowMs:60000,limit:30,message:{error:'Wait a minute and retry.'}}))
 api.post('/auth/signup',(_,res)=>res.status(403).json({error:'Invitation required.'}))

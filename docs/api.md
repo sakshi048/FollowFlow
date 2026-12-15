@@ -6,6 +6,7 @@ All paths below are relative to `/api/v1`. The tables cover common workflows. Au
 
 | Method | Path | Purpose | Access |
 | --- | --- | --- | --- |
+| GET | `/ping` | Check API liveness without querying PostgreSQL | Public |
 | GET | `/health` | Check PostgreSQL connectivity | Public |
 | POST | `/auth/accept-invite` | Set the first password | Valid invitation |
 | POST | `/auth/login` | Start a session | Active account |
