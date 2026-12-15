@@ -21,6 +21,8 @@ const demoAllowed=process.env.NODE_ENV!=='production' &&
  ['localhost','127.0.0.1'].includes(new URL(process.env.DATABASE_URL!).hostname)
 const blockedDemo=(email:string)=>email.endsWith('@followflow.test')&&!demoAllowed
 const app=express(), api=express.Router()
+// Next.js forwards /api/v1 over loopback on Render.
+if(process.env.RENDER==='true')app.set('trust proxy','127.0.0.1')
 const origin=process.env.APP_ORIGIN||'http://localhost:3000'
 const secret=process.env.JWT_SECRET||''
 if(process.env.NODE_ENV==='production'&&(!origin.startsWith('https://')||process.env.LOCAL_DEMO==='true'))throw Error('Set HTTPS APP_ORIGIN and disable demo mode')
