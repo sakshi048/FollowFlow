@@ -2,6 +2,31 @@ const {test} = require('node:test')
 const assert = require('node:assert/strict')
 const {require: load} = require('tsx/cjs/api')
 const {initial, snapshot, roles} = load('../frontend/app/demo/workspace.ts', __filename)
+const {tourStep} = load('../frontend/app/demo/workspace.ts', __filename)
+
+test('guided tour visits all five roles before returning to Admin',()=>{
+  let current='Admin'
+  for(const [index,role] of ['Admin','Sales Executive','Project Member','Manager','Support Executive'].entries()){
+    assert.equal(current,role)
+    const step=tourStep(current,initial)
+    assert.equal(step.progress,'Step '+(index+1)+' of 5')
+    assert.ok(step.button.endsWith(step.next))
+    current=step.next
+  }
+  assert.equal(current,'Admin')
+})
+
+test('direct role selection keeps the correct step and reflects completed work',()=>{
+  const state=structuredClone(initial)
+  state.won=true
+  state.tasks.fill('Done')
+  state.tickets.fill('Resolved')
+  assert.equal(tourStep('Manager',state).progress,'Step 4 of 5')
+  assert.match(tourStep('Sales Executive',state).hint,/is booked/)
+  assert.match(tourStep('Project Member',state).hint,/complete/)
+  assert.match(tourStep('Support Executive',state).hint,/zero/)
+  assert.equal(tourStep('Support Executive',state).button,'Back to Admin')
+})
 
 test('demo reconciles the five views without changing the reset data',()=>{
   assert.equal(new Set(roles).size,5)

@@ -10,9 +10,13 @@ A full-stack CRM for sales, delivery and support teams. Follow a deal from its f
 
 The demo opens with fictional records and five role views. No account is required. Changes stay in the browser until you refresh or select **Reset demo**. The signed-in workspace uses PostgreSQL and requires an invitation.
 
-1. In **Sales Executive**, mark Juniper Bay Foods won. Switch to **Admin** to see ₹1,80,000 move from the pipeline to bookings.
-2. In **Project Member**, submit *Validate duplicate contacts*. In **Manager**, approve it and check Cedarline’s progress.
-3. In **Support Executive**, resolve *Singapore portal access*. Return to **Admin** to see the open ticket count drop from three to two.
+Follow **Guided tour** using the **Next role** button or jump straight to any role.
+
+1. **Admin** — Find the overdue Juniper Bay Foods deal worth ₹1,80,000.
+2. **Sales Executive** — Mark it won and watch the booking target move from 58% to 94%.
+3. **Project Member** — Submit *Validate duplicate contacts* for review.
+4. **Manager** — Approve the same task and check Cedarline’s progress.
+5. **Support Executive** — Resolve *Singapore portal access*. Select **Back to Admin** to see two open tickets and ₹4,70,000 booked.
 
 [Dashboards](#screenshots) · [Engineering decisions](#engineering-decisions) · [Run locally](#quick-start) · [Architecture](docs/architecture.md) · [API](docs/api.md) · [CI workflow](.github/workflows/ci.yml)
 

@@ -1,25 +1,18 @@
 'use client'
 
 import Link from 'next/link'
-import {useState} from 'react'
+import {useRef, useState} from 'react'
 import {ArrowRight, RotateCcw, ShieldCheck, BriefcaseBusiness, ClipboardList, UsersRound, Headset,
   Layers, BadgeCheck, AlertTriangle, Ticket, Target, FolderKanban, Clock, Search, History,
   ArrowUpRight, ListChecks, type LucideIcon} from 'lucide-react'
 import {ProjectLogo} from '../../components/brand'
-import {initial, roles, snapshot, tasks, tickets, priorities, isOpen, type Role} from './workspace'
+import {initial, roles, snapshot, tasks, tickets, priorities, isOpen, tourStep, type Role} from './workspace'
 import {Charts,money} from './charts'
 import styles from './demo.module.css'
 
 const icons = [ShieldCheck, BriefcaseBusiness, ClipboardList, UsersRound, Headset]
 type Metric = [string,number|string,LucideIcon,boolean?]
 type Entry = {role:Role,text:string}
-const suggestions: Record<Role,string> = {
-  Admin:'Switch to Sales to close the overdue Juniper Bay Foods deal and follow its impact on bookings.',
-  'Sales Executive':'Juniper Bay Foods accepted the proposal. Mark the deal won, then check the Admin totals.',
-  'Project Member':'Submit a task for review. Switch to Manager to see it in the review queue.',
-  Manager:'Approve a submitted task or return it to the project member for changes.',
-  'Support Executive':'Resolve an open ticket, then check the ticket count in Admin.'
-}
 
 export default function Demo(){
   const [role,setRole] = useState<Role>('Admin')
@@ -48,7 +41,8 @@ export default function Demo(){
     setQuery('')
     setFilter('')
   }
-  const nextRole:Role = role==='Admin'?'Sales Executive':role==='Project Member'?'Manager':role==='Manager'?'Project Member':'Admin'
+  const step = tourStep(role,data)
+  const heading = useRef<HTMLHeadingElement>(null)
   const title = project?(role==='Manager'?'Team tasks':'My tasks'):support?'Ticket queue':'Sales pipeline'
   const records = project || support ? (support?tickets:tasks).map((name,i)=>({
     name,i,status:support?data.tickets[i]:data.tasks[i],
@@ -56,11 +50,6 @@ export default function Demo(){
   })) : s.deals.map(({company,stage,value},i)=>({name:company,status:stage,i,detail:money(value)}))
   const visible = records.filter(({name,status,detail})=>
     (!filter || filter===status) && [name,status,detail].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
-  const hint = !project && !support && data.won ? 'Juniper Bay Foods is now booked. The open pipeline fell by ₹1,80,000 and bookings rose by the same amount.'
-    : support && !s.unresolved ? 'All tickets are resolved or closed. Check the Admin totals.'
-    : project && s.done===tasks.length ? 'All tasks are complete. Both projects are ready for handover.'
-    : role==='Manager' && !s.review ? 'The review queue is clear. Switch to Project Member to submit another task.'
-    : suggestions[role]
 
   return <div className={styles.demo}>
     <div className={styles.rail}>
@@ -84,7 +73,7 @@ export default function Demo(){
         <Link href="/login">Sign in <ArrowUpRight/></Link>
       </div>
       <main className={styles.content}>
-        <div><h1>Welcome, {role}</h1><p>Switch roles to follow the same fictional records across teams.</p></div>
+        <div><h1 ref={heading} tabIndex={-1}>Welcome, {role}</h1><p>Switch roles to follow the same fictional records across teams.</p></div>
         <div className={styles.metrics}>
           {metrics.map(([label,value,Icon,warning])=><div key={label} data-warning={warning}>
             <Icon/>{label}<b>{value}</b>
@@ -124,9 +113,13 @@ export default function Demo(){
           </section>
           <div className={styles.side}>
             <div className={styles.guide}>
-              <h2>Try this workflow</h2>
-              <p>{hint}</p>
-              <button onClick={()=>switchRole(nextRole)}>View as {nextRole} <ArrowRight/></button>
+              <div className={styles.step}><h2>Guided tour</h2><small>{step.progress}</small></div>
+              <p aria-live="polite">{step.hint}</p>
+              <button onClick={()=>{
+                switchRole(step.next)
+                heading.current?.focus({preventScroll:true})
+                window.scrollTo(0,0)
+              }}>{step.button} <ArrowRight/></button>
             </div>
             <section className={styles.panel}>
               <h2><History/>Recent activity</h2>

@@ -22,6 +22,36 @@ export const tasks = ['Map customer fields','Review migration sample','Validate 
 export const tickets = ['Singapore portal access','Mumbai invoice export stalls','London billing address update','Berlin design preview is blank','Missing training invite for Pune']
 export type Workspace = typeof initial
 
+export function tourStep(role:Role, state:Workspace) {
+  const index = roles.indexOf(role)
+  const next = roles[(index + 1) % roles.length]
+  const reviewing = state.tasks.filter(status=>status==='Review').length
+  const openTickets = state.tickets.filter(isOpen).length
+  const hints:Record<Role,string> = {
+    Admin: state.won
+      ? 'Juniper Bay Foods is now booked. Compare the updated bookings with the sales target in Sales.'
+      : 'Find the overdue Juniper Bay Foods deal. In Sales, you can move ₹1,80,000 from pipeline to bookings.',
+    'Sales Executive': state.won
+      ? 'Juniper Bay Foods is booked. Check your target progress, then explore project delivery.'
+      : 'Juniper Bay Foods accepted the proposal. Select “Mark won” and watch your booking target update.',
+    'Project Member': state.tasks.includes('In progress')
+      ? 'Submit an in-progress task for review. You’ll see it in the Manager queue.'
+      : state.tasks.includes('To do')
+        ? 'Start a task, then submit it for review. Manager can review submitted work.'
+        : reviewing ? 'Your submitted work is ready for Manager review.' : 'Both projects are complete. Check the team totals in Manager.',
+    Manager: reviewing
+      ? 'Approve a task in Review or return it for changes. Then explore the support queue.'
+      : 'The review queue is clear. Check delivery progress before moving to Support.',
+    'Support Executive': openTickets
+      ? 'Resolve an open ticket, then return to Admin to check the open ticket count.'
+      : 'All tickets are resolved or closed. Return to Admin to confirm the open count is zero.'
+  }
+  return {
+    next, hint:hints[role], progress:'Step '+(index+1)+' of '+roles.length,
+    button:index===roles.length-1 ? 'Back to '+next : 'Next role · '+next
+  }
+}
+
 export function snapshot(state: Workspace) {
   const deals = leads.map((lead,i) => i===0 && state.won ? {...lead,stage:'Won'} : lead)
   const open = deals.filter(d => !['Won','Lost'].includes(d.stage))

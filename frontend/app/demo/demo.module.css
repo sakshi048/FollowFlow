@@ -64,7 +64,10 @@
 .row :is([data-status=Won],[data-status=Done],[data-status=Resolved],[data-status=Closed]){background:#dff6e9;color:#175a3d}
 .row :is([data-status=Review],[data-status=Negotiation],[data-status=Qualified]){background:#f1eaff;color:#684096}
 .guide{background:#10362e;color:white;border:none;padding:20px}
-.guide h2{color:#d4f478}
+.step{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.step h2{color:#d4f478;margin:0}
+.step small{color:white;background:#ffffff1a;border-radius:16px;padding:3px 10px;font-weight:600}
+.guide button{text-align:left}
 .guide p{color:white}
 .guide button{background:#d4f478;color:#10362e;margin-top:16px;justify-content:space-between;width:100%;font-weight:600}
 .guide button:hover{background:#e2ffa4}
@@ -84,6 +87,8 @@
  .top{min-height:52px}
 }
 @media(max-width:740px){
+ .side{display:contents}
+ .guide{grid-row:1}
  .charts,.grid{grid-template-columns:minmax(0,1fr)}
  .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
  .metrics,.side,.content,.charts,.grid{gap:10px}
