@@ -6,6 +6,8 @@
 .top a,.intro strong{font-weight:700}
 .top a{color:#d4f478}
 .top svg{max-width:34px;max-height:34px}
+.top :global(.logo){color:white}
+.top :global(.logo) svg{color:var(--accent)}
 .content{width:90%;max-width:1180px;margin:auto;padding:32px 0;gap:22px}
 .intro strong{font-size:11px;letter-spacing:.14em;color:#236b4e}
 .intro p,.row small,.bar{color:#50635c}
@@ -30,7 +32,10 @@
 .guide button{background:#d4f478;color:#10362e;border:0;margin-top:20px}
 .side [role=status]{font-weight:600;color:#175c41}
 .bar{margin-top:15px;font-size:13px}
-.bar progress{display:block;width:100%;height:12px;accent-color:#236b4e;margin:5px 0}
+.bar progress{appearance:none;display:block;width:100%;max-width:none;height:9px;border:0;border-radius:9px;overflow:hidden;background:#e5eee7;accent-color:var(--primary);margin:8px 0}
+.bar progress::-webkit-progress-bar{background:#e5eee7}
+.bar progress::-webkit-progress-value{background:var(--primary);border-radius:9px}
+.bar progress::-moz-progress-bar{background:var(--primary);border-radius:9px}
 @media(max-width:850px){
  .grid{grid-template-columns:1fr}
  .side{grid-row:1;grid-template-columns:1fr 1fr}
