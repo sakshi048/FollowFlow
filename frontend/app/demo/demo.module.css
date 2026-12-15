@@ -41,7 +41,7 @@
 .ring b{display:grid;place-items:center;background:white;border-radius:50%;width:68%;aspect-ratio:1;font-size:24px}
 .distribution ul{flex:1;display:grid;gap:10px;font-size:13px}
 .distribution i{width:10px;height:10px;border-radius:3px}
-.distribution b,.target b{margin-left:auto}
+.distribution li b,.target b{margin-left:auto}
 .target{font-weight:600}
 .target progress{display:block;appearance:none;width:100%;max-width:none;height:10px;border:0;border-radius:9px;overflow:hidden;margin:8px 0}
 .target progress::-webkit-progress-bar{background:#e6eee9}
