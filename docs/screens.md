@@ -1,5 +1,5 @@
 # Screen map
-Open [the preview](wireframes.html) locally. The sample represents one employee's queue. Deadlines use relative days. The working product needs timestamps, access checks and persistent history. Selecting a card opens the keyboard-friendly stage control. Drag and drop comes during implementation.
+The [original wireframe](design/wireframes.html) illustrates the stage control and relative deadlines for one employee. Open it locally to compare the prototype with the [current screens](../README.md#screenshots).
 
 | Screen | Entry and primary action | Empty or failure state |
 |---|---|---|

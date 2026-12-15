@@ -1,6 +1,12 @@
-# FollowFlow 360 | Manual acceptance test
+# Manual acceptance tests
 
-Use a local demo workspace only. No real mail delivery. Use the existing five demo logins. Leave real accounts and existing business records untouched. Record starting counts and compare changes. Dates are IST for testing on 14 December 2026. If testing later, move all valid deadlines forward before import. Leave the 2025 error date unchanged.
+Use an isolated local workspace with fictional accounts for all five roles and outbound mail disabled. Record starting counts. The checkpoints describe changes from this test run and may differ from the README screenshots.
+
+## Prepare CSV samples
+
+From the repository root, run **node tests/fixtures/prepare-imports.mjs**. The command prints a new temporary directory. Import files from that directory. It leaves the [source templates](../tests/fixtures/imports/) unchanged.
+
+Deadlines use IST. Day 1 means tomorrow. The preview file intentionally includes one expired deadline. For an optional DD-MM-YYYY format check, preview **leads-dmy.csv** before importing any leads. Expect two valid rows. Cancel the preview because both contacts also appear in **leads.csv**.
 
 ## 1. Access and reporting lines
 
@@ -57,22 +63,18 @@ Support moves the first ticket to Assigned → In Progress. Add note "Reproduced
 
 Use Admin for assignment. Select Cedarline Textiles where a customer is requested. Use 0 for optional amounts on tasks and projects.
 
-- Project "Cedarline CRM rollout" • Project Member • Planning → In Progress • 24 Dec 2026 17:00.
-- Link both tasks to this project. Owner Project Member, initial status To Do. "Map customer fields" due 17 Dec 2026 15:00. "Validate imported contacts" due 18 Dec 2026 16:00.
+- Project "Cedarline CRM rollout" • Project Member • Planning → In Progress • day 10 17:00.
+- Link both tasks to this project. Owner Project Member, initial status To Do. "Map customer fields" due day 3 15:00. "Validate imported contacts" due day 4 16:00.
 - Project Member starts the first task and sends it to Review. Manager returns it with "Include the billing contact". Resubmit for approval. Manager approves to Done. Start the second task. Verify one Done and one In Progress. Completing the project should be blocked until all tasks are Done.
-- Order "Cedarline onboarding package" • Admin as owner • ₹2,40,000 • 22 Dec 2026 12:00 • Received → Confirmed. Verify the order is listed separately from the sales booking.
+- Order "Cedarline onboarding package" • Admin as owner • ₹2,40,000 • day 8 12:00 • Received → Confirmed. Verify the order is listed separately from the sales booking.
 
 ## 6. Planner, reports and screenshots
 
-- Sales → My Day. Create an Event "Cedarline onboarding call" 15 Dec 2026 15:00, 30 minutes, high priority. Add Task "Prepare rollout checklist" 15 Dec 2026 16:00 and Note "Finance contact confirmed" 15 Dec 2026 16:30. Select 15 Dec in My Day and Calendar. Toggle the task, refresh and verify its state.
-- Check Sales search, one notification read/unread change, filters and clear filters. Export leads where permitted. Compare the exported rows with the applied filters. Admin → Analytics → Reports. Select December 2026 including the actual booking date. Compare with the checkpoint. Distinguish orders from bookings.
-- Capture at 100% zoom, consistent window size, sidebar expanded. Check a narrow window separately for clipped actions and horizontal scrolling. Use app content only. Suggested PNG names below.
+- Sales → My Day. Create an Event "Cedarline onboarding call" day 1 15:00, 30 minutes, high priority. Add Task "Prepare rollout checklist" day 1 16:00 and Note "Finance contact confirmed" day 1 16:30. Select day 1 in My Day and Calendar. Toggle the task, refresh and verify its state.
+- Check Sales search, one notification read/unread change, filters and clear filters. Export leads where permitted. Compare the exported rows with the applied filters. Admin → Analytics → Reports. Select a date range covering the booking and all test deadlines. Compare with the checkpoint. Distinguish orders from bookings.
+- Capture at 100% zoom, consistent window size, sidebar expanded. Check a narrow window separately for clipped actions and horizontal scrolling. Use fictional data only. Exclude browser tabs, personal email addresses, password autofill, invitation URLs, tokens, local paths and private notifications. Mark the gallery as demo data. Keep failure screenshots private for troubleshooting.
 
-01-login.png (empty fields), 02-admin.png, 03-manager.png, 04-sales.png, 05-pipeline.png, 06-proposal.png, 07-support.png, 08-project.png, 09-my-day.png, 10-analytics.png.
-
-Use fictional data only. Exclude browser tabs, personal email addresses, password autofill, invitation URLs, tokens, local paths and private notifications. Mark the gallery as demo data. Keep failure screenshots private for troubleshooting.
-
-## 7. Additional tests after screenshots
+## 7. Additional workflow checks
 
 - Manual lead creation as Sales. Name Lina Bose, company Driftleaf Media, lina.driftleaf@example.com, phone blank, source Website, priority High, value 35000, notes "Two-branch pilot", action "Confirm pilot dates". Try yesterday first. Then use 5 minutes from now. Check that only the valid submission creates a lead. After the deadline, refresh after the next scheduler cycles. Verify overdue status and check escalation recipients under your configured rules. Complete the follow-up with Interested, action "Send pilot outline", due tomorrow at 15:00 IST. The previous action should be complete.
 - Optional disposable employee in local demo only. Admin invites Maya Rao, maya.qa@example.com, Sales Executive, reports to Manager. Use the private invitation once, set a unique test password, then check link reuse fails. Assign Driftleaf to Maya. Deactivate only Maya and transfer open work to Sales Executive. Verify new ownership, disabled access and audit entry. Never deactivate the five demo users.

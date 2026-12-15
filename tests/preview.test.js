@@ -2,7 +2,7 @@ const {test}=require('node:test')
 const assert=require('node:assert/strict')
 const {readFileSync}=require('node:fs')
 const vm=require('node:vm')
-const html=readFileSync('docs/wireframes.html','utf8')
+const html=readFileSync('docs/design/wireframes.html','utf8')
 function preview(){
  const nodes={}
  const document={getElementById(id){

@@ -222,7 +222,7 @@ Public registration is disabled. Administrators issue invitations and manage per
 | [backend/src/](backend/src/) | Express routes, authorization and business workflows |
 | [backend/prisma/](backend/prisma/) | PostgreSQL schema and migrations |
 | [shared/](shared/) | Definitions shared by frontend and backend |
-| [tests/](tests/) | Automated checks for shared behavior |
+| [tests/](tests/) | Automated checks and [CSV import fixtures](tests/fixtures/imports/) |
 | [docs/](docs/) | Requirements, design references and deployment instructions |
 | [serve.mjs](serve.mjs) | Production launcher for Next.js and Express |
 
@@ -300,6 +300,8 @@ Running the script again resets demo roles, passwords and sessions. Keep demo mo
 </details>
 
 ## Testing
+
+See the [manual acceptance guide](docs/testing.md) to prepare dated CSV samples and verify workflows across all five roles.
 
 Run from the repository root with the local database configured and port `14109` available. Stop the development server before building the frontend.
 
