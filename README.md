@@ -301,6 +301,8 @@ Running the script again resets demo roles, passwords and sessions. Keep demo mo
 
 ## Testing
 
+The [CI workflow](.github/workflows/ci.yml) runs on pushes and pull requests. It checks TypeScript, Node and Python tests, frontend rendering, the production build and smoke tests, then runs the API verifier in test and production modes. The SQL design checks use a separate database.
+
 See the [manual acceptance guide](docs/testing.md) to prepare dated CSV samples and verify workflows across all five roles.
 
 Run from the repository root with the local database configured and port `14109` available. Stop the development server before building the frontend.
@@ -311,7 +313,7 @@ npm test
 npm run build -w frontend
 
 Push-Location backend
-.\.venv\Scripts\python.exe test_insights.py
+.\.venv\Scripts\python.exe -m unittest discover -p 'test_*.py'
 node verify.mjs
 node verify.mjs --production-check
 Pop-Location

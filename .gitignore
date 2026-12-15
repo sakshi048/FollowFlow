@@ -13,3 +13,5 @@ test-results/
 .idea/
 
 /test data.md
+
+*.tsbuildinfo

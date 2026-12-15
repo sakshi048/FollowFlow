@@ -1,0 +1,73 @@
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+  CHECKPOINT_DISABLE: '1'
+
+jobs:
+  application:
+    name: Application and analytics
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: FollowFlow
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d FollowFlow"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:fixture@127.0.0.1:5432/FollowFlow
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+      - name: Install dependencies
+        run: |
+          npm ci
+          python -m pip install -r backend/requirements.txt
+          npm run db:generate
+      - name: Run Node tests
+        run: npm test
+      - name: Test CSV imports and analytics
+        working-directory: backend
+        run: python -m unittest discover -p 'test_*.py'
+      - name: Check TypeScript
+        run: npm run check
+      - name: Render dashboards, navigation and forms
+        working-directory: frontend
+        run: |
+          node --require tsx/cjs leads-render.check.cjs
+          node --require tsx/cjs shell.check.cjs
+      - name: Build production frontend
+        run: npm run build -w frontend
+      - name: Smoke test production routes
+        working-directory: frontend
+        run: node smoke.mjs
+      - name: Verify API workflows with Prisma migrations
+        working-directory: backend
+        run: |
+          export PYTHON_BIN="$(command -v python)"
+          node verify.mjs
+          node verify.mjs --production-check
+      # The original design schema must stay separate from the Prisma database.
+      - name: Check SQL design in the separate postgres database
+        env:
+          PGPASSWORD: fixture
+        run: psql -h 127.0.0.1 -U postgres -d postgres -v ON_ERROR_STOP=1 -f docs/schema.sql -f tests/database.sql
